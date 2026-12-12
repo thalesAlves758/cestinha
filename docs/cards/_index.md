@@ -26,8 +26,8 @@
 | [CARD-022](04-listas/CARD-022-ordenacao-das-listas.md) | Ordenação das listas na tela inicial | listas | feature | M | mvp | done | 008 | sonnet |
 | [CARD-017](05-configuracoes/CARD-017-exportar-backup.md) | Backup: exportar dados | configuracoes | feature | M | mvp | done | 002, 013, 022 | sonnet |
 | [CARD-023](05-configuracoes/CARD-023-importar-backup.md) | Backup: importar dados | configuracoes | feature | M | mvp | done | 017 | sonnet |
-| [CARD-027](02-componentes/CARD-027-botoes-quantidade.md) | Botões − / + da quantidade e seleção ao tocar | componentes | feature | P | mvp | em_teste | 005 | sonnet |
-| [CARD-028](04-listas/CARD-028-salvar-lista-como-template.md) | Salvar lista como template | listas | feature | P | mvp | em_teste | 007, 010 | sonnet |
+| [CARD-027](02-componentes/CARD-027-botoes-quantidade.md) | Botões − / + da quantidade e seleção ao tocar | componentes | feature | P | mvp | em_revisao | 005 | sonnet |
+| [CARD-028](04-listas/CARD-028-salvar-lista-como-template.md) | Salvar lista como template | listas | feature | P | mvp | em_revisao | 007, 010 | sonnet |
 | [CARD-024](08-exclusao/CARD-024-exclusao-com-desfazer.md) | ~~Exclusão imediata com "Desfazer"~~ (descartado) | exclusao | feature | M | mvp | descartado | 004, 005, 007, 008, 010 | sonnet |
 | [CARD-025](08-exclusao/CARD-025-arrastar-para-excluir-itens.md) | ~~Arrastar para excluir: componente e itens~~ (descartado) | exclusao | feature | M | mvp | descartado | 024 | opus |
 | [CARD-026](08-exclusao/CARD-026-arrastar-para-excluir-cards.md) | ~~Arrastar para excluir: cards de lista e de template~~ (descartado) | exclusao | feature | P | mvp | descartado | 025 | sonnet |
@@ -242,7 +242,7 @@ Por tipo: 22 feature · 3 infra · 1 setup · 1 dados · 1 spike.
 
 Por modelo sugerido: 1 haiku (021) · 7 sonnet (022, 017, 023, 024, 026, 027, 028) · 1 opus (025) · 19 sem campo (anteriores à regra; o CARD-017 ganhou o campo ao ser revisto). Dos que têm campo, 024 a 026 foram descartados.
 
-Por status: 19 done · 2 todo (027, 028) · 2 todo pós-MVP (019, 020) · 5 descartados.
+Por status: 19 done · 2 em_revisao (027, 028) · 2 todo pós-MVP (019, 020) · 5 descartados.
 
 ## Instruções para quem implementar um card
 

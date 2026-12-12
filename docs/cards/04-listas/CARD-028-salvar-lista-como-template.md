@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: baixa
 modelo_sugerido: sonnet
-status: em_teste
+status: em_revisao
 requisitos: [RF25, RN21, RN08, RN11, RNF08, RT07, RT08, RT09, RT10]
 telas: [T03, T05]
 depende_de: [CARD-007, CARD-010]
@@ -126,9 +126,34 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests").
 **Perguntas em aberto:** Nenhuma
 **Pontos de atenção para a revisão:** o `try/catch` cobre só o `putTemplate` (mesmo padrão das outras ações); o toast usa o nome já aparado pelo `promptText`.
 
+## Testes
+### Rodada 1 — 2026-12-11 · passou (com lacunas)
+- **Código testado:** `main` até `658cfae` (o projeto trabalha direto na `main`, sem branch de card) · **Ambiente:** local, Windows; sem ferramenta de navegador disponível na sessão (nem Claude in Chrome nem o navegador embutido)
+- **Suíte:** não há suíte automatizada (CLAUDE.md, "No unit tests", que prevalece sobre a skill). Build: o `styles/output.css` commitado é idêntico ao recompilado com `--minify` e tem `disabled:opacity-50` e `disabled:cursor-not-allowed`.
+- **Testes escritos nesta etapa:** nenhum (CLAUDE.md proíbe arquivos, páginas e harnesses de teste). A lógica foi conferida por leitura do código, com os exemplos do card.
+
+| Critério | Como foi verificado | Resultado |
+|---|---|---|
+| 1. Ordem do menu: Renomear, Salvar como template, Excluir lista | leitura: array de ações em `views/list.js` | ✓ (código) |
+| 2. Desativado na lista vazia; outros menus iguais | leitura: `disabled: list.items.length === 0` avaliado a cada abertura do menu; atributo `disabled` + guarda no clique (o painel não fecha); sem `disabled`, o markup do botão é idêntico ao anterior (ordenação e menu do template intactos) | ✓ (código) |
+| 3. Painel "Salvar como template", "Nome do template" = nome da lista, botão "Criar template" | leitura: argumentos do `promptText` | ✓ (código) |
+| 4. Aviso "Template '11/12/2026' criado." e lista intacta | leitura: `showToast` com o nome aparado; nenhuma chamada a `save()`/`persist()`/`putList`, e `templateFromList` só lê a lista | ✓ (código) |
+| 5. Template no topo, 12 itens, mesmos campos, sem marcação, ordem de inserção | leitura: copia todos os itens (marcados ou não) sem `checked`, com o mesmo `order`; `putTemplate` → `updatedAt` mais novo → topo; `views/template.js` ordena por `order` | ✓ (código) |
+| 6. Independência (RN08) | leitura: `id` novo por item, campos primitivos copiados por valor | ✓ (código) |
+| 7. Nome editado / vazio / cancelar | leitura: `promptText` valida o vazio ("Informe um nome.") e devolve `null` ao cancelar → `return` sem gravar; `busy` volta a `false` no `finally` | ✓ (código) |
+| 8. Nome repetido aceito | leitura: sem checagem de unicidade | ✓ (código) |
+| 9. Falha na gravação → "Não foi possível criar o template." | leitura: `try/catch` só em volta do `putTemplate`; a lista não é tocada | ✓ (código); falha simulada não executada |
+| 10. Nova lista do template vem com os itens desmarcados | leitura: `listFromTemplate` define `checked: false` | ✓ (código) |
+
+**Casos extras (leitura):** duplo toque (trava `busy`, compartilhada com renomear/excluir); nome com `<`/`'` (o aviso usa `textContent` e o card do template usa `html` com escape); `order` com buracos preservado (observação do card) — ✓.
+**Defeitos:** nenhum.
+**Lacunas de verificação (para a revisão decidir):**
+- Nenhum critério foi percorrido no navegador: a sessão não tinha ferramenta de navegador. O roteiro "Como testar" (passos 2 a 11, incluindo a falha simulada com breakpoint no passo 10) fica para o usuário, no Live Server e no Android.
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
 | 2026-12-11 | cards | → todo | criado a partir da revisão 11/12/2026 do refinamento e da especificacao v1 |
 | 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-027 |
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
+| 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |

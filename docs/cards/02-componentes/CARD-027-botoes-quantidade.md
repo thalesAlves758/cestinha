@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_teste
+status: em_revisao
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -127,9 +127,35 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 **Perguntas em aberto:** Nenhuma
 **Pontos de atenção para a revisão:** seleção ao tocar no iPhone só se confirma no aparelho depois do deploy; onda 12 vai no deploy com `APP_VERSION` 0.5.0 (não feito aqui).
 
+## Testes
+### Rodada 1 — 2026-12-11 · passou (com lacunas)
+- **Código testado:** `main` até `9ea0365` (o projeto trabalha direto na `main`, sem branch de card) · **Ambiente:** local, Windows; sem ferramenta de navegador disponível na sessão (nem Claude in Chrome nem o navegador embutido)
+- **Suíte:** não há suíte automatizada (CLAUDE.md, "No unit tests", que prevalece sobre a skill). Build: `./tailwindcss.exe -i styles/input.css -o <scratchpad>/out.css --minify` gerou um arquivo idêntico (`cmp`) ao `styles/output.css` commitado, que já tem `flex-1`, `min-w-0`, `disabled:opacity-50` e `disabled:cursor-not-allowed`.
+- **Testes escritos nesta etapa:** nenhum (CLAUDE.md proíbe arquivos, páginas e harnesses de teste). A lógica foi conferida por leitura do código, com os exemplos do card.
+
+| Critério | Como foi verificado | Resultado |
+|---|---|---|
+| 1. Dois "+" a partir de 1 → 3; R$ 5,00 → "Subtotal: R$ 15,00" | leitura: `step(1)` → `stepQuantity(1,1)=2`, depois `3`; escreve `"3"` e chama `updateSubtotal()` (3 × 500 = 1500) | ✓ (código) |
+| 2. "−" desativado com 1 e 0,5; 2 → 1 e desativa | leitura: `updateMinus()` chamado ao abrir, no `input` e após cada passo; `stepQuantity(1,-1)` e `(0.5,-1)` → `null` | ✓ (código) |
+| 3. 2,5 → 3,5 / 1,5; 1,1 → 2,1 | leitura: `Math.round(2100.0000000000005)/1000 = 2.1`; `String(3.5).replace('.', ',')` → "3,5" | ✓ (código) |
+| 4. `kg` esconde, `un` mostra, quantidade intacta | leitura: `change` dos rádios liga o `hidden`, sem tocar no campo; preflight `[hidden]{display:none!important}` no `output.css` vence o `inline-flex` | ✓ (código) |
+| 5. Item em `kg` abre sem os botões | leitura: `hidden` no markup conforme `item.unit` | ✓ (código) |
+| 6. Campo vazio: "+" escreve 1, "−" desativado | leitura: `parseDecimal('')` → `ok:false` → ramo `delta > 0 ? 1 : null`; `updateMinus()` → desativado | ✓ (código) |
+| 7. Fechar sem salvar não altera; "Salvar" grava | leitura: os botões só mudam o `value` do campo; `close()` do painel não chama `onSave`; o submit não mudou | ✓ (código) |
+| 8. Seleção ao tocar (quantidade e valor) | leitura: `focus` → `setTimeout(setSelectionRange(0, len), 0)` nos dois campos; os listeners são ligados em `render()`, antes do `showModal()`, então o `autofocus` do valor (`focus: 'price'`) também seleciona | não executado no navegador |
+| 9. 44 × 44 px; "Diminuir/Aumentar quantidade"; "−" anunciado desativado | leitura: `BTN_SECONDARY` tem `min-h-11 min-w-11`; `aria-label` corretos; `disabled` nativo | ✓ (código); TalkBack não executado |
+| 10. Igual em lista e template, temas claro e escuro | leitura: componente único (`openItemEditor`), só tokens semânticos; o desativado usa opacidade + atributo `disabled` | ✓ (código); visual não executado |
+
+**Casos extras (leitura):** quantidade `0` → "+" escreve 1 e "−" desativado; quantidade com 4 casas (`1,2345`, inválida) → "+" troca por 1 (RT05: inválido → 1); campo `flex-1 min-w-0` encolhe ao lado dos botões em 375 px (o `w-full` do `FIELD` perde para o `flex-basis: 0%`); `APP_SHELL` e IndexedDB inalterados (nenhum arquivo novo) — ✓.
+**Defeitos:** nenhum.
+**Lacunas de verificação (para a revisão decidir):**
+- Nenhum critério foi percorrido no navegador: a sessão não tinha ferramenta de navegador. O roteiro "Como testar" (passos 2 a 10) fica para o usuário, no Live Server e no Android.
+- Critério 8 no iPhone: só no aparelho depois do deploy (já previsto no card e na spec §15).
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
 | 2026-12-11 | cards | → todo | criado a partir da revisão 11/12/2026 do refinamento e da especificacao v1 |
 | 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-028 |
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
+| 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
