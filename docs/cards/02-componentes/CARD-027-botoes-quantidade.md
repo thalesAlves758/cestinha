@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_teste
+status: em_revisao
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -199,6 +199,30 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 **Casos extras:** quantidade 0 e 4 casas (rodada 1, leitura) — sem mudança; nenhum outro comportamento do editor regrediu nos roteiros dos dois cards (salvar item de lista e de template pelo editor, 4 vezes, no roteiro do CARD-028; os dois roteiros completos estão na rodada 2 de cada card) — ✓.
 **Lacunas de verificação:** iPhone (seleção ao tocar e o T2.1), só no aparelho depois do deploy. Android real e TalkBack real: o roteiro usou a emulação mobile do Chrome desktop.
 
+### Rodada 3 — 2026-12-11 · passou
+- **Código testado:** `main` até `087ea68` (`sheet.js` de `584db44`, correção do T2.1; `itemEditor.js` de `7fa8677`) · **Ambiente:** o Live Server tinha parado, então servi o repositório por um servidor estático só de leitura (PowerShell `HttpListener` em `http://localhost:5501/`, descartável, fora do repositório) + Chrome headless com perfil novo, 375 × 812 mobile, toque emulado, dirigido pelo DevTools Protocol (os mesmos roteiros da rodada 2, também fora do repositório)
+- **Suíte:** não há suíte automatizada (CLAUDE.md). Roteiro do CARD-027: **45 verificações, 45 ok** (as 41 da rodada 2 + 4 de foco inicial). Roteiro do CARD-028, rodado de novo como regressão do `sheet.js` (menus, prompts, falha simulada, painel Nova lista): **30 verificações, 30 ok**.
+- **CSS:** a rodada 3 não criou classes; o `styles/output.css` não muda.
+
+**Resolução da rodada anterior**
+| Defeito | Resolvido? | Como foi conferido |
+|---|---|---|
+| T2.1 (abrir pelo preço deixava o foco no Nome) | **sim** | tocar no preço da linha: o valor fica focado e "5,00" selecionado (0..4); digitar "4" deixa "4", e o Nome continua "Arroz"; repetido numa segunda abertura |
+
+**Regressão do `sheet.js` (foco inicial de todos os painéis):** só o `itemEditor.js` usa `autofocus` (grep em `src/`), então nos outros painéis o elemento focado é, por construção, o mesmo de antes. No navegador: abrir pelo nome → foco no Nome; menu "⋮" da lista → foco em "Renomear"; prompt "Salvar como template" → campo focado e selecionado; painel Nova lista, menus de ordenação e de template, aviso de falha → iguais à rodada 2 — ✓.
+
+| Critério | Resultado nesta rodada |
+|---|---|
+| V1. Layout `[campo] [−] [+]` | ✓ (campo 237 px, 8 px entre os botões, "+" termina em 359 px de 375) |
+| 1 · 2 · 3 · 4 · 5 · 6 · 7 | ✓ (mesmos passos da rodada 2) |
+| 8. Seleção ao tocar, inclusive abrindo pelo preço | ✓ (T2.1 resolvido) |
+| 9. 44 × 44 px, rótulos, "−" desativado na árvore de acessibilidade | ✓ (TalkBack real não executado) |
+| 10. Lista e template, temas claro e escuro | ✓ |
+
+**Defeitos:** nenhum.
+**R1 (sugestão da revisão):** continua do mesmo jeito (foco vai para o `body` quando o "−" desativa). A implementação explicou por que não mexeu nisso; fica para a revisão e a validação com leitor de tela.
+**Lacunas de verificação:** iPhone (seleção ao tocar e foco ao abrir pelo preço) só no aparelho depois do deploy; Android real e TalkBack real (o roteiro usou a emulação mobile do Chrome desktop).
+
 ## Revisão
 ### Rodada 1 — 2026-12-11 · aprovado
 - **Diff revisado:** `9ea0365` (`CARD-027: botões − / + da quantidade e seleção ao tocar`, modo direto na `main`) · **Revisor:** sessão separada
@@ -229,3 +253,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | test | em_teste → ajustes | rodada 2, no navegador (Chrome headless, 375 px, toque emulado): 39/41 ok; V1 resolvido; T2.1 bloqueante: abrir pelo preço deixa o foco no Nome (sheet.js:117, anterior ao card) |
 | 2026-12-11 | implement | ajustes → em_andamento | rodada 3: T2.1 (foco ao abrir pelo preço, `sheet.js`); R1 não feito (sugestão; mover o foco para o campo abriria o teclado no toque). Retomado o subagente sonnet |
 | 2026-12-11 | implement | em_andamento → em_teste | rodada 3: T2.1 corrigido em `sheet.js` (1 linha, desvio registrado); R1 não feito |
+| 2026-12-11 | test | em_teste → em_revisao | rodada 3, no navegador (Chrome headless, 375 px, toque emulado): 45/45 ok, T2.1 resolvido; regressão do sheet.js pelo roteiro do CARD-028: 30/30 ok |
