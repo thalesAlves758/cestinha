@@ -26,7 +26,7 @@
 | [CARD-022](04-listas/CARD-022-ordenacao-das-listas.md) | Ordenação das listas na tela inicial | listas | feature | M | mvp | done | 008 | sonnet |
 | [CARD-017](05-configuracoes/CARD-017-exportar-backup.md) | Backup: exportar dados | configuracoes | feature | M | mvp | done | 002, 013, 022 | sonnet |
 | [CARD-023](05-configuracoes/CARD-023-importar-backup.md) | Backup: importar dados | configuracoes | feature | M | mvp | done | 017 | sonnet |
-| [CARD-027](02-componentes/CARD-027-botoes-quantidade.md) | Botões − / + da quantidade e seleção ao tocar | componentes | feature | P | mvp | em_revisao | 005 | sonnet |
+| [CARD-027](02-componentes/CARD-027-botoes-quantidade.md) | Botões − / + da quantidade e seleção ao tocar | componentes | feature | P | mvp | validacao | 005 | sonnet |
 | [CARD-028](04-listas/CARD-028-salvar-lista-como-template.md) | Salvar lista como template | listas | feature | P | mvp | validacao | 007, 010 | sonnet |
 | [CARD-024](08-exclusao/CARD-024-exclusao-com-desfazer.md) | ~~Exclusão imediata com "Desfazer"~~ (descartado) | exclusao | feature | M | mvp | descartado | 004, 005, 007, 008, 010 | sonnet |
 | [CARD-025](08-exclusao/CARD-025-arrastar-para-excluir-itens.md) | ~~Arrastar para excluir: componente e itens~~ (descartado) | exclusao | feature | M | mvp | descartado | 024 | opus |

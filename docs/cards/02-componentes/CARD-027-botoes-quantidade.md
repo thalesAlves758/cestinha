@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_revisao
+status: validacao
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -237,6 +237,25 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 **Merge:** modo direto (CLAUDE.md: só `main`); o código já está na `main` desde `9ea0365`, nada a mesclar
 **Pontos positivos:** `stepQuantity` pura no `calc.js` e o "−" recalculado nos três pontos certos (abrir, `input`, passo)
 
+### Rodada 2 — 2026-12-11 · aprovado
+- **Diff revisado:** `22de377..4350ec7` (código: `7fa8677` V1 e `584db44` T2.1, modo direto na `main`) · **Revisor:** sessão separada
+- **Testes e lint:** não há suíte nem lint (CLAUDE.md); nenhuma classe nova, `styles/output.css` inalterado (bate com a seção Testes)
+- **Verificação do QA:** rodada 3 no navegador (Chrome headless, 375 px, toque emulado): 45/45 do roteiro do CARD-027 e 30/30 do CARD-028 como regressão do `sheet.js`. Fecha a lacuna da rodada 1 (critérios só por leitura). Seguem sem prova: iPhone (seleção ao tocar e foco ao abrir pelo preço) e Android/TalkBack reais, já previstos para a validação
+
+**Resolução da rodada anterior e da validação**
+| ID | Resolvido | Observação |
+|---|---|---|
+| V1 (validação) | sim | markup `[campo] [−] [+]` (`itemEditor.js:48-51`), só a ordem mudou; medido no navegador pela `test` |
+| R1 (sugestão) | não feito | aceito: mover o foco para o campo abriria o teclado no toque; reavaliar só se o leitor de tela incomodar |
+| T2.1 (testes, rodada 2) | sim | `sheet.js:117` prioriza `[autofocus]`; só o `itemEditor.js` usa `autofocus` (grep em `src/`), e só um campo por vez (`nameAuto`/`priceAuto`), então os outros painéis focam o mesmo elemento de antes. Desvio do "único outro arquivo" registrado e justificado (causa do CARD-004) |
+
+| ID | Severidade | Onde | Problema | Correção sugerida |
+|---|---|---|---|---|
+| R2.1 | sugestão | `docs/especificacao.md` (RT01) | O RT01 ainda descreve `[−] [campo] [+]`; o código segue o V1 (`[campo] [−] [+]`). Um agente futuro que leia só a spec pode "corrigir" o layout de volta. | Atualizar o RT01 para o layout validado pelo usuário (skill `spec`, ou uma linha à mão). |
+
+**Critérios de aceite:** 1 ✓ · 2 ✓ · 3 ✓ · 4 ✓ · 5 ✓ · 6 ✓ · 7 ✓ · 8 ✓ (iPhone no aparelho) · 9 ✓ (TalkBack real na validação) · 10 ✓
+**Merge:** modo direto; o código já está na `main` desde `584db44`, nada a mesclar
+
 ## Validação
 - **V1** — Critério 1 / RT01 (layout). Passos: abrir o editor de um item em `un` (tema escuro). Esperado (pedido do usuário): "gostaria que os dois botões ficassem lado a lado na direita do campo". Obtido: os botões ficavam nas extremidades, "−" à esquerda e "+" à direita do campo.
 
@@ -254,3 +273,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | implement | ajustes → em_andamento | rodada 3: T2.1 (foco ao abrir pelo preço, `sheet.js`); R1 não feito (sugestão; mover o foco para o campo abriria o teclado no toque). Retomado o subagente sonnet |
 | 2026-12-11 | implement | em_andamento → em_teste | rodada 3: T2.1 corrigido em `sheet.js` (1 linha, desvio registrado); R1 não feito |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 3, no navegador (Chrome headless, 375 px, toque emulado): 45/45 ok, T2.1 resolvido; regressão do sheet.js pelo roteiro do CARD-028: 30/30 ok |
+| 2026-12-11 | review | em_revisao → validacao | rodada 2: V1 e T2.1 resolvidos, R1 aceito sem mudança, 1 sugestão (RT01 da spec desatualizado); código já na main |
