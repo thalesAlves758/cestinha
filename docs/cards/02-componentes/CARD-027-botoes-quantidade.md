@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: ajustes
+status: em_andamento
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -219,3 +219,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | usuario | validacao → ajustes | V1: botões − / + lado a lado à direita do campo |
 | 2026-12-11 | implement | ajustes → em_teste | rodada 2: "−" movido para depois do campo, direto na main (sem branch nova: modo direto) |
 | 2026-12-11 | test | em_teste → ajustes | rodada 2, no navegador (Chrome headless, 375 px, toque emulado): 39/41 ok; V1 resolvido; T2.1 bloqueante: abrir pelo preço deixa o foco no Nome (sheet.js:117, anterior ao card) |
+| 2026-12-11 | implement | ajustes → em_andamento | rodada 3: T2.1 (foco ao abrir pelo preço, `sheet.js`); R1 não feito (sugestão; mover o foco para o campo abriria o teclado no toque). Retomado o subagente sonnet |
