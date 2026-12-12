@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_andamento
+status: em_teste
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -98,8 +98,38 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 - **P:** uma função pura e uma mudança localizada num componente existente.
 - **sonnet:** há sutilezas (estado do "−", visibilidade por unidade, seleção ao tocar no iOS) que pedem mais cuidado que uma mudança mecânica.
 
+## Implementação
+- **Branch:** `main` (modo direto, conforme CLAUDE.md) · **Commit:** ver `CARD-027: botões − / + da quantidade e seleção ao tocar`
+- **Modelo:** sonnet (subagente), em paralelo com o CARD-028 · **Modo:** direto (o subagente não commita; o orquestrador revisa e commita)
+- **Decisões tomadas com o usuário antes de delegar:** Nenhuma
+
+**Arquivos**
+- `src/calc.js` — `stepQuantity(value, delta)`: soma, arredonda a 3 casas, `null` se ≤ 0
+- `src/ui/itemEditor.js` — linha `[−] [campo] [+]`; visibilidade por unidade; "−" desativado (RT04); passo (RT03/RT05); seleção ao tocar nos campos de quantidade e de valor (RT06); constante local `STEP_BTN`
+- `styles/output.css` — recompilado com `--minify` (`flex-1`, `min-w-0`, `disabled:` — junto com o CARD-028)
+
+**Critérios de aceite**
+| Critério | Como foi atendido |
+|---|---|
+| 1. Dois "+" a partir de 1 → 3, subtotal R$ 15,00 | `step(1)` escreve o campo e chama `updateSubtotal()` |
+| 2. "−" desativado com 1 e 0,5; 2 → 1 e desativa | `updateMinus()` usa `stepQuantity(v, -1) !== null`; chamado ao abrir, no `input` e após cada toque |
+| 3. 2,5 → 3,5 / 1,5; 1,1 → 2,1 | arredondamento `Math.round(x*1000)/1000` (ADR-02) |
+| 4. `kg` esconde, `un` mostra, quantidade intacta | `change` dos rádios liga/desliga `hidden`; o campo não é tocado. O `[hidden]` do preflight usa `!important`, então vence o `inline-flex` do botão |
+| 5. Item em `kg` abre sem botões | `hidden` no markup inicial conforme `item.unit` |
+| 6. Campo vazio: "+" escreve 1, "−" desativado | ramo `delta > 0 ? 1 : null` em `step()`; `updateMinus()` com valor inválido → desativado |
+| 7. Fechar sem salvar não altera; Salvar grava | botões só mudam o input; submit inalterado |
+| 8. Seleção ao tocar | `focus` → `setTimeout(() => setSelectionRange(0, len), 0)` nos dois campos; o foco programático do `sheet.js` (`focus: 'price'`) também dispara. iPhone: validar no aparelho |
+| 9. 44 × 44 px e `aria-label` | `BTN_SECONDARY` (`min-h-11 min-w-11`); "Diminuir/Aumentar quantidade"; `disabled` nativo |
+| 10. Lista e template, dois temas | mesmo componente; só tokens semânticos |
+
+**Testes:** nenhum automatizado (CLAUDE.md, "No unit tests"); exemplos do `stepQuantity` conferidos por raciocínio (2.5+1=3.5; 1−1=0→null; 0.5−1→null; 1.1+1→2.1). Validação manual pelo roteiro "Como testar" (passo 2 no console).
+**Desvios do detalhamento:** `BTN_SECONDARY` não tinha estilo de `disabled`; as classes entraram numa constante local `STEP_BTN` no `itemEditor.js` (string completa), sem mexer em `buttons.js`.
+**Perguntas em aberto:** Nenhuma
+**Pontos de atenção para a revisão:** seleção ao tocar no iPhone só se confirma no aparelho depois do deploy; onda 12 vai no deploy com `APP_VERSION` 0.5.0 (não feito aqui).
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
 | 2026-12-11 | cards | → todo | criado a partir da revisão 11/12/2026 do refinamento e da especificacao v1 |
 | 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-028 |
+| 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |

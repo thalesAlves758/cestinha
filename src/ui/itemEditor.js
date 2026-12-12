@@ -1,7 +1,9 @@
 import { html, raw } from './dom.js';
 import { openSheet } from './sheet.js';
-import { BTN_PRIMARY, BTN_DANGER, FIELD } from './buttons.js';
-import { parseDecimal, parsePriceToCents, centsToInput, itemSubtotalCents, formatMoney } from '../calc.js';
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, FIELD } from './buttons.js';
+import { parseDecimal, parsePriceToCents, centsToInput, itemSubtotalCents, formatMoney, stepQuantity } from '../calc.js';
+
+const STEP_BTN = `${BTN_SECONDARY} disabled:opacity-50 disabled:cursor-not-allowed`;
 
 const UNIT_LABEL = 'flex items-center justify-center min-h-11 px-4 rounded-lg border border-line bg-surface text-ink font-semibold peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2';
 
@@ -42,8 +44,12 @@ export function openItemEditor({ item = null, title, focus = 'name', onSave, onD
             <input id="${id}-name" name="name" type="text" autocomplete="off" autocapitalize="sentences"
               aria-describedby="${id}-name-error" value="${item?.name ?? ''}" class="${FIELD}" ${raw(nameAuto)}>`)}
           ${field(id, 'quantity', html`<label for="${id}-quantity" class="font-medium">Quantidade</label>`, html`
-            <input id="${id}-quantity" name="quantity" type="text" inputmode="decimal" autocomplete="off"
-              aria-describedby="${id}-quantity-error" value="${quantity}" class="${FIELD} tabular-nums">`)}
+            <div class="flex items-center gap-2">
+              <button type="button" data-step="-1" aria-label="Diminuir quantidade" class="${STEP_BTN}" ${raw(unit === 'un' ? '' : 'hidden')}>−</button>
+              <input id="${id}-quantity" name="quantity" type="text" inputmode="decimal" autocomplete="off"
+                aria-describedby="${id}-quantity-error" value="${quantity}" class="${FIELD} flex-1 min-w-0 tabular-nums">
+              <button type="button" data-step="1" aria-label="Aumentar quantidade" class="${STEP_BTN}" ${raw(unit === 'un' ? '' : 'hidden')}>+</button>
+            </div>`)}
           <fieldset class="flex flex-col gap-1">
             <legend class="font-medium mb-1">Unidade</legend>
             <div class="flex gap-2">
@@ -102,15 +108,43 @@ export function openItemEditor({ item = null, title, focus = 'name', onSave, onD
         }
       }
 
+      const minusBtn = form.querySelector('[data-step="-1"]');
+      const plusBtn = form.querySelector('[data-step="1"]');
+
+      function updateMinus() {
+        const q = parseDecimal(quantityInput.value, { maxDecimals: 3 });
+        minusBtn.disabled = !(q.ok && q.value > 0 && stepQuantity(q.value, -1) !== null);
+      }
+
+      function step(delta) {
+        const q = parseDecimal(quantityInput.value, { maxDecimals: 3 });
+        const next = q.ok && q.value > 0 ? stepQuantity(q.value, delta) : (delta > 0 ? 1 : null);
+        if (next === null) return;
+        quantityInput.value = String(next).replace('.', ',');
+        setError('quantity', null);
+        updateSubtotal();
+        updateMinus();
+      }
+
+      // setTimeout: selecting synchronously on focus is undone by the tap itself, and select() is unreliable on iOS.
+      for (const input of [quantityInput, priceInput]) {
+        input.addEventListener('focus', () => setTimeout(() => input.setSelectionRange(0, input.value.length), 0));
+      }
+
       nameInput.addEventListener('input', () => setError('name', null));
-      quantityInput.addEventListener('input', () => { setError('quantity', null); updateSubtotal(); });
+      quantityInput.addEventListener('input', () => { setError('quantity', null); updateSubtotal(); updateMinus(); });
       priceInput.addEventListener('input', () => { setError('price', null); updateSubtotal(); });
+      minusBtn.addEventListener('click', () => step(-1));
+      plusBtn.addEventListener('click', () => step(1));
       form.querySelectorAll('input[type="radio"]').forEach((radio) => {
         radio.addEventListener('change', () => {
-          priceLabel.textContent = `Valor por ${currentUnit()}`;
+          const unitNow = currentUnit();
+          priceLabel.textContent = `Valor por ${unitNow}`;
+          minusBtn.hidden = plusBtn.hidden = unitNow !== 'un';
         });
       });
       updateSubtotal();
+      updateMinus();
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();

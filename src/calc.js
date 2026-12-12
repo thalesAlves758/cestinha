@@ -72,6 +72,12 @@ export function parseDecimal(text, { maxDecimals = 3 } = {}) {
   return { ok: true, value: Number(`${match[1] || '0'}.${decimals || '0'}`) };
 }
 
+/** RN20: adds delta (±1) keeping the decimal part, rounded to 3 places. null if the result is <= 0. */
+export function stepQuantity(value, delta) {
+  const result = Math.round((value + delta) * 1000) / 1000;
+  return result > 0 ? result : null;
+}
+
 /** '' -> {ok, value: null}; '12,9' -> {ok, value: 1290}. Max 2 decimals. */
 export function parsePriceToCents(text) {
   if (String(text ?? '').trim() === '') return { ok: true, value: null };
