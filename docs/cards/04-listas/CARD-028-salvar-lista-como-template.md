@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: baixa
 modelo_sugerido: sonnet
-status: todo
+status: em_andamento
 requisitos: [RF25, RN21, RN08, RN11, RNF08, RT07, RT08, RT09, RT10]
 telas: [T03, T05]
 depende_de: [CARD-007, CARD-010]
@@ -100,3 +100,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests").
 | Data | Skill | Status | Nota |
 |---|---|---|---|
 | 2026-12-11 | cards | → todo | criado a partir da revisão 11/12/2026 do refinamento e da especificacao v1 |
+| 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-027 |
