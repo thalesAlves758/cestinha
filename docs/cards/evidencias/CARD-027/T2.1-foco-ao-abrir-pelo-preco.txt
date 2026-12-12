@@ -1,0 +1,29 @@
+CARD-027 · defeito T2.1 · 2026-12-11
+Chrome headless (375 x 812, mobile, touch emulado), app pelo Live Server (http://127.0.0.1:5500/), perfil novo.
+Lista com o item "Arroz" (3 un, R$ 5,00). Toque no preço da linha ([data-price]), que abre o editor com focus: 'price'.
+Eventos de foco registrados na captura (document, capture), rodada 1 do toque:
+
+  touchstart SPAN
+  touchend SPAN
+  mousedown SPAN
+  focusin BUTTON{"price":"…"}
+  mouseup SPAN
+  click SPAN
+  focusout BUTTON{"price":"…"}
+  focusin INPUT[name=price]      <- showModal() foca o campo com autofocus; o RT06 seleciona "5,00" (0..4)
+  focusout INPUT[name=price]
+  focusin INPUT[name=name]       <- openSheet() move o foco para o primeiro input (Nome)
+
+  activeElement final: INPUT[name=name] · seleção no campo de valor: [0, 4]
+
+Repetido: segundo toque, igual; abrindo com button.click() (sem toque), igual. Ou seja, o tipo de toque não muda nada.
+
+Causa: src/ui/sheet.js:117
+  const first = bodyEl.querySelector('[autofocus], input, textarea, select') || bodyEl.querySelector('button');
+Com uma lista de seletores, querySelector devolve o PRIMEIRO elemento em ordem no documento que case com
+qualquer um deles, não o primeiro seletor que encontra algo. O campo Nome vem antes do campo de valor,
+então sempre vence o [autofocus]. A linha existe desde 7921c32 (CARD-004, 2026-11-08).
+
+Asserções que falharam no roteiro automatizado (2 execuções, mesmo resultado):
+  FAIL c8 abrir pelo preço: valor focado e selecionado  got=[false,0,4]  expected=[true,0,4]
+  FAIL c8 digitar 4 substitui o valor                    got="5,00"      expected="4"

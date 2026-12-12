@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_teste
+status: ajustes
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -156,6 +156,41 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 - Nenhum critério foi percorrido no navegador: a sessão não tinha ferramenta de navegador. O roteiro "Como testar" (passos 2 a 10) fica para o usuário, no Live Server e no Android.
 - Critério 8 no iPhone: só no aparelho depois do deploy (já previsto no card e na spec §15).
 
+### Rodada 2 — 2026-12-11 · ajustes
+- **Motivo:** volta da validação (V1, layout) e pedido do usuário para testar de novo. A rodada 1 foi só leitura de código, por falta de navegador. Nesta, o app foi percorrido de verdade.
+- **Código testado:** `main` até `32fb924` (`itemEditor.js` de `7fa8677`, com o ajuste do V1) · **Ambiente:** Live Server (`http://127.0.0.1:5500/`) + Chrome headless com perfil novo, viewport 375 × 812 mobile, toque emulado. A sessão continua sem Claude in Chrome, então o navegador foi dirigido pelo DevTools Protocol por um script PowerShell descartável (fora do repositório, sem arquivo de teste no projeto, conforme o CLAUDE.md). Toques reais (`Input.dispatchTouchEvent`) e digitação real (`Input.insertText`); dados semeados pelo `src/db.js` do próprio app.
+- **Suíte:** não há suíte automatizada (CLAUDE.md). Roteiro no navegador: **41 verificações, 39 ok, 2 falhas** no código atual; as mesmas 2 falhas em 2 execuções anteriores, com o layout antigo.
+
+**Resolução da rodada anterior e dos pontos de retorno:**
+- Rodada 1 de testes: não tinha defeitos. A lacuna "nenhum critério percorrido no navegador" foi fechada, exceto o iPhone. A leitura de código da rodada 1 (e a da revisão) não pegou o T2.1, que só aparece rodando o app.
+- **V1** (validação: botões lado a lado à direita do campo): **resolvido**. Ordem no DOM: campo, "−", "+". Os dois ficam à direita do campo, na mesma linha, com 8 px entre eles; em 375 px o campo fica com 237 px e o "+" termina em 359 px, sem estourar a tela.
+- **R1** (revisão, sugestão): confirmado no navegador. Quando o "−" vai de 2 para 1, o foco vai para o `body`. Continua sendo sugestão, sem efeito no uso por toque.
+
+| Critério | Como foi verificado (navegador) | Resultado |
+|---|---|---|
+| V1. Layout `[campo] [−] [+]` | posição e ordem medidas no editor aberto, 375 px | ✓ |
+| 1. Dois "+" a partir de 1 → 3; "Subtotal: R$ 15,00" | item 1 un a R$ 5,00, dois toques no "+" | ✓ |
+| 2. "−" desativado com 1 e 0,5; 2 → 1 e desativa | 3 → 2 (ativo) → 1 (desativado); toque no "−" desativado não muda; digitar 0,5 → desativado; digitar 2 → ativo | ✓ |
+| 3. 2,5 → 3,5 / 1,5; 1,1 → 2,1 | digitar e tocar; 1,5 → 0,5 desativa | ✓ |
+| 4. `kg` esconde, `un` mostra, quantidade intacta | toque no rótulo `kg`: botões com `display: none`, "Valor por kg", campo aceita 1,25; volta a `un`: botões visíveis, 1,25 intacto | ✓ |
+| 5. Item em `kg` abre sem botões | item 1,25 kg: sem botões; trocar para `un` mostra (com "−" ativo) | ✓ |
+| 6. Campo vazio: "+" escreve 1, "−" desativado | apagar com Backspace → "−" desativado; "+" → 1 | ✓ |
+| 7. Fechar sem salvar não altera; "Salvar" grava | "Fechar" → banco continua 1, reabre com 1; "Salvar" → banco 3 e linha "Arroz 3 un" | ✓ |
+| 8. Seleção ao tocar (quantidade e valor) | toque no campo de quantidade: selecionado (0..1), digitar 7 → "7"; toque no valor: "5,00" selecionado (0..4), digitar 6 → "6". **Abrir pelo preço da linha (`focus: 'price'`, exigido pelo Detalhamento/RT06 e pelo passo 8 do Como testar): falha, ver T2.1** | ✗ (T2.1) |
+| 9. 44 × 44 px; rótulos; "−" anunciado desativado | medidas ≥ 44 px; `aria-label`/`type="button"`/texto "−" e "+"; árvore de acessibilidade do Chrome: `button "Diminuir quantidade"` com `disabled=true`, `button "Aumentar quantidade"` ativo; opacidade 0,5 | ✓ (TalkBack real não executado) |
+| 10. Lista e template, temas claro e escuro | editor de item de template, com `cestinha.theme` = `light` e `dark`: "−" desativado em 1, dois "+" → 3 e R$ 15,00; cores do "+" seguem os tokens (claro: texto `rgb(26,31,28)` sobre `#fff`; escuro: `rgb(230,236,232)` sobre `rgb(24,32,28)`) | ✓ |
+
+**Defeitos**
+
+| ID | Severidade | Critério | Passos | Esperado × obtido | Evidência |
+|---|---|---|---|---|---|
+| T2.1 | bloqueante (causa anterior ao card) | 8 / RT06, na parte "vale também para o campo de valor quando ele abre com `autofocus` (`focus: 'price'`)"; passo 8 do Como testar | 1. Lista com "Arroz", 3 un, R$ 5,00. 2. Tocar no preço da linha ("R$ 5,00/un"). 3. Digitar "4". | **Esperado:** o editor abre com o foco no valor e "5,00" selecionado; digitar deixa "4". **Obtido:** o valor recebe o foco e é selecionado, mas logo depois o foco vai para o campo **Nome**. O "4" não vai para o valor, que continua "5,00". Reproduzido 3 vezes, também abrindo com `click()` sem toque. | [`evidencias/CARD-027/T2.1-foco-ao-abrir-pelo-preco.txt`](../evidencias/CARD-027/T2.1-foco-ao-abrir-pelo-preco.txt) |
+
+**Causa (para a `implement`):** `src/ui/sheet.js:117`, `bodyEl.querySelector('[autofocus], input, textarea, select')`. Com uma lista de seletores, o `querySelector` devolve o primeiro elemento **em ordem no documento** que casa com qualquer um deles. Como o Nome vem antes do valor, ele sempre vence o `[autofocus]`. O código do CARD-027 está certo: o listener de `focus` seleciona o valor. O problema é o `openSheet`, que tira o foco logo depois. A linha vem do CARD-004 (`7921c32`, 08/11), então tocar no preço nunca deixou o foco no valor (afeta também o RF11 do CARD-010). A correção natural é priorizar o `[autofocus]` (ex.: `bodyEl.querySelector('[autofocus]') || bodyEl.querySelector('input, textarea, select') || …`). Ela fica fora do "único outro arquivo alterado" do Detalhamento: registrar o desvio na Implementação, ou o usuário decide levar o T2.1 para um card próprio.
+
+**Casos extras:** quantidade 0 e 4 casas (rodada 1, leitura) — sem mudança; nenhum outro comportamento do editor regrediu nos roteiros dos dois cards (salvar item de lista e de template pelo editor, 4 vezes, no roteiro do CARD-028; os dois roteiros completos estão na rodada 2 de cada card) — ✓.
+**Lacunas de verificação:** iPhone (seleção ao tocar e o T2.1), só no aparelho depois do deploy. Android real e TalkBack real: o roteiro usou a emulação mobile do Chrome desktop.
+
 ## Revisão
 ### Rodada 1 — 2026-12-11 · aprovado
 - **Diff revisado:** `9ea0365` (`CARD-027: botões − / + da quantidade e seleção ao tocar`, modo direto na `main`) · **Revisor:** sessão separada
@@ -183,3 +218,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, 1 sugestão; critérios só por leitura (validação manual); código já na main (modo direto) |
 | 2026-12-11 | usuario | validacao → ajustes | V1: botões − / + lado a lado à direita do campo |
 | 2026-12-11 | implement | ajustes → em_teste | rodada 2: "−" movido para depois do campo, direto na main (sem branch nova: modo direto) |
+| 2026-12-11 | test | em_teste → ajustes | rodada 2, no navegador (Chrome headless, 375 px, toque emulado): 39/41 ok; V1 resolvido; T2.1 bloqueante: abrir pelo preço deixa o foco no Nome (sheet.js:117, anterior ao card) |

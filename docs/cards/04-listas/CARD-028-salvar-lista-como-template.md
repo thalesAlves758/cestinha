@@ -150,6 +150,31 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests").
 **Lacunas de verificação (para a revisão decidir):**
 - Nenhum critério foi percorrido no navegador: a sessão não tinha ferramenta de navegador. O roteiro "Como testar" (passos 2 a 11, incluindo a falha simulada com breakpoint no passo 10) fica para o usuário, no Live Server e no Android.
 
+### Rodada 2 — 2026-12-11 · passou (informativa: o card já estava em `validacao`, status não muda)
+- **Motivo:** o usuário pediu para testar a onda de novo. A rodada 1 (e a revisão) foram só leitura de código. Esta rodada percorre o app de verdade e serve de apoio à Validação do usuário. O card já tinha sido aprovado na revisão, então o status continua `validacao`.
+- **Código testado:** `main` até `32fb924` (o código do card não mudou desde `658cfae`) · **Ambiente:** Live Server (`http://127.0.0.1:5500/`) + Chrome headless com perfil novo, viewport 375 × 812 mobile, toque emulado, dirigido pelo DevTools Protocol por um script PowerShell descartável (fora do repositório, sem arquivo de teste no projeto, conforme o CLAUDE.md). Toques e digitação reais; dados semeados pelo `src/db.js` do próprio app.
+- **Suíte:** não há suíte automatizada (CLAUDE.md). Roteiro no navegador: **30 verificações, 30 ok**.
+
+**Resolução da rodada anterior:** a rodada 1 não tinha defeitos. A lacuna "nenhum critério percorrido no navegador" foi fechada.
+
+Dados: a lista "11/12/2026" com 12 itens (8 marcados, 10 com valor, 4 em `kg`), `order` com buracos e inserida fora da ordem exibida; mais a lista "Vazia" e o template "Base".
+
+| Critério | Como foi verificado (navegador) | Resultado |
+|---|---|---|
+| 1. Ordem do menu | menu "⋮": Renomear · Salvar como template · Excluir lista, todos ativos | ✓ |
+| 2. Desativado na lista vazia; outros menus iguais | lista "Vazia": `disabled`, opacidade 0,5; tocar nele não fecha o menu nem abre o painel. Menu de ordenação (✓Mais recentes · Mais antigas · Alteradas por último · Nome A–Z) e menu do template (Renomear · Excluir template) sem nenhum botão `disabled` nem classe `disabled:` | ✓ |
+| 3. Painel e nome sugerido | título "Salvar como template", rótulo "Nome do template", valor "11/12/2026" (focado e selecionado), botão "Criar template" | ✓ |
+| 4. Aviso e lista intacta | aviso "Template '11/12/2026' criado." visível; continua em `#/list/…` sem painel aberto; o registro da lista no banco é idêntico ao de antes, inclusive o `updatedAt`; tela com 12 itens, 8 marcados | ✓ |
+| 5. Template no topo, cópia fiel, ordem de inserção | `getAllTemplates()[0]`: 12 itens com nome, quantidade, unidade, valor e `order` iguais, 2 sem valor, 4 em `kg`, nenhum com `checked`, todos com `id` novo, registro só com `createdAt,id,items,name,updatedAt`. Aba Templates: "11/12/2026 · 12 itens" no topo. Detalhe na ordem de inserção (Arroz … Água) | ✓ |
+| 6. Independência (RN08) | pelo editor: Arroz 2 → 3 no template (a lista no banco não muda); Leite 6 → 7 na lista (o template no banco não muda) | ✓ |
+| 7. Nome editado / vazio / cancelar | "Feira do mês" criado, com aviso; nome apagado: "Informe um nome.", `aria-invalid`, painel aberto, nada criado; "Fechar": nada criado; voltar do Android (`history.back()`) com o painel aberto: fecha, nada criado, continua na lista | ✓ |
+| 8. Nome repetido | "Base" de novo → dois templates "Base" | ✓ |
+| 9. Falha na gravação | `IDBObjectStore.prototype.put` forçado a lançar `QuotaExceededError` só no store `templates`: aviso "Não foi possível criar o template.", nenhum template criado, lista intacta; depois de restaurar, nova tentativa funciona (a trava `busy` foi liberada) | ✓ |
+| 10. Nova lista do template | Listas › "+" › escolher o template novo › Criar: abre a lista nova com `templateId` do template, 12 itens, todos `checked: false`, nenhum marcado na tela | ✓ |
+
+**Defeitos:** nenhum.
+**Lacunas de verificação:** Android e iPhone reais (o roteiro usou a emulação mobile do Chrome desktop); conferir no aparelho depois do deploy.
+
 ## Revisão
 ### Rodada 1 — 2026-12-11 · aprovado
 - **Diff revisado:** `658cfae` (`CARD-028: salvar lista como template`, modo direto na `main`) · **Revisor:** sessão separada
@@ -170,3 +195,4 @@ Nenhum achado.
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
 | 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, sem achados; critérios só por leitura (validação manual); código já na main (modo direto) |
+| 2026-12-11 | test | validacao (sem mudança) | rodada 2 informativa, a pedido do usuário, no navegador (Chrome headless, 375 px, toque emulado): 30/30 ok, sem defeitos |
