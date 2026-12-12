@@ -114,7 +114,7 @@ export function openSheet({ title, render, onClose }) {
   if (pendingBacks > 0) waiting.push(() => { if (!sheet.closed) pushEntry(sheet); });
   else pushEntry(sheet);
 
-  const first = bodyEl.querySelector('[autofocus], input, textarea, select') || bodyEl.querySelector('button');
+  const first = bodyEl.querySelector('[autofocus]') || bodyEl.querySelector('input, textarea, select') || bodyEl.querySelector('button');
   (first || dialog.querySelector('[data-sheet-close]')).focus();
 
   return { close };
