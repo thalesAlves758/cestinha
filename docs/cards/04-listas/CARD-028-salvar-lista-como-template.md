@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: baixa
 modelo_sugerido: sonnet
-status: validacao
+status: feito
 requisitos: [RF25, RN21, RN08, RN11, RNF08, RT07, RT08, RT09, RT10]
 telas: [T03, T05]
 depende_de: [CARD-007, CARD-010]
@@ -45,16 +45,16 @@ Acrescentar ao menu "⋮" do detalhe da lista (T03) a ação "Salvar como templa
 - **Sem arquivo novo**, então o `APP_SHELL` do `sw.js` não muda.
 
 ## Critérios de aceite
-- [ ] O menu "⋮" da lista mostra, nesta ordem: Renomear, Salvar como template, Excluir lista.
-- [ ] Numa lista sem itens, "Salvar como template" aparece desativado (esmaecido e sem efeito ao tocar). Os outros menus do app (ordenação das listas, menu do template) continuam iguais.
-- [ ] Dado a lista "11/12/2026" com 12 itens (8 marcados, 10 com valor), quando o usuário escolhe "Salvar como template", então abre o painel "Salvar como template" com o campo "Nome do template" preenchido com "11/12/2026" e o botão "Criar template".
-- [ ] Ao confirmar, aparece o aviso "Template '11/12/2026' criado." e o usuário continua na lista, que segue igual: mesmos itens, marcações e nome.
-- [ ] Na aba Templates, o template novo aparece no topo com 12 itens. Ao abri-lo, cada item tem o mesmo nome, quantidade, unidade e valor da lista, os sem valor continuam sem valor, nenhum aparece marcado, e a ordem é a de inserção na lista.
-- [ ] Editar um item do template novo não muda a lista, e editar a lista não muda o template (RN08).
-- [ ] Com o nome editado para "Feira do mês", o template é criado com esse nome. Com o nome apagado, aparece "Informe um nome." e nada é criado. Cancelar o painel não cria nada.
-- [ ] Um nome igual ao de um template existente é aceito (dois templates com o mesmo nome).
-- [ ] Se a gravação falhar, aparece "Não foi possível criar o template." e a lista não muda.
-- [ ] Gerar uma lista nova a partir do template criado (Nova lista) traz os 12 itens desmarcados.
+- [x] O menu "⋮" da lista mostra, nesta ordem: Renomear, Salvar como template, Excluir lista.
+- [x] Numa lista sem itens, "Salvar como template" aparece desativado (esmaecido e sem efeito ao tocar). Os outros menus do app (ordenação das listas, menu do template) continuam iguais.
+- [x] Dado a lista "11/12/2026" com 12 itens (8 marcados, 10 com valor), quando o usuário escolhe "Salvar como template", então abre o painel "Salvar como template" com o campo "Nome do template" preenchido com "11/12/2026" e o botão "Criar template".
+- [x] Ao confirmar, aparece o aviso "Template '11/12/2026' criado." e o usuário continua na lista, que segue igual: mesmos itens, marcações e nome.
+- [x] Na aba Templates, o template novo aparece no topo com 12 itens. Ao abri-lo, cada item tem o mesmo nome, quantidade, unidade e valor da lista, os sem valor continuam sem valor, nenhum aparece marcado, e a ordem é a de inserção na lista.
+- [x] Editar um item do template novo não muda a lista, e editar a lista não muda o template (RN08).
+- [x] Com o nome editado para "Feira do mês", o template é criado com esse nome. Com o nome apagado, aparece "Informe um nome." e nada é criado. Cancelar o painel não cria nada.
+- [x] Um nome igual ao de um template existente é aceito (dois templates com o mesmo nome).
+- [x] Se a gravação falhar, aparece "Não foi possível criar o template." e a lista não muda.
+- [x] Gerar uma lista nova a partir do template criado (Nova lista) traz os 12 itens desmarcados.
 
 ## Como testar
 **Validação manual (usuário)**
@@ -187,6 +187,9 @@ Nenhum achado.
 **Merge:** modo direto (CLAUDE.md: só `main`); o código já está na `main` desde `658cfae`, nada a mesclar
 **Pontos positivos:** `disabled` no `actionSheet` entrou sem mudar o markup dos menus existentes
 
+## Validação
+- **Rodada 1 — 2026-12-11 · aprovado:** o usuário validou o card; 10/10 critérios marcados, sem problemas.
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
@@ -196,3 +199,4 @@ Nenhum achado.
 | 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
 | 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, sem achados; critérios só por leitura (validação manual); código já na main (modo direto) |
 | 2026-12-11 | test | validacao (sem mudança) | rodada 2 informativa, a pedido do usuário, no navegador (Chrome headless, 375 px, toque emulado): 30/30 ok, sem defeitos |
+| 2026-12-11 | usuario | validacao → feito | validado pelo usuário |

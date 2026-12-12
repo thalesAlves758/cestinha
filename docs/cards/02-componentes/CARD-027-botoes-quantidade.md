@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: validacao
+status: feito
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -48,16 +48,16 @@ No editor de item, mostrar "−" e "+" ao lado da quantidade quando a unidade é
 - **Sem arquivo novo**, então o `APP_SHELL` do `sw.js` não muda. O IndexedDB também não muda.
 
 ## Critérios de aceite
-- [ ] Dado o editor aberto num item em `un` com quantidade 1, quando o usuário toca duas vezes em "+", então o campo mostra 3 e o subtotal acompanha (com valor R$ 5,00, mostra "Subtotal: R$ 15,00").
-- [ ] Com quantidade 1, o "−" aparece desativado. Com 0,5, também. Com 2, o "−" leva a 1 e então fica desativado.
-- [ ] Com 2,5, o "+" leva a 3,5 e o "−" leva a 1,5. Com 1,1, o "+" leva a 2,1, sem casas extras.
-- [ ] Ao trocar a unidade para `kg`, os botões somem e o campo continua aceitando digitação (ex.: 1,25). Ao voltar para `un`, eles reaparecem, e a quantidade digitada não muda na troca.
-- [ ] Um item que já está em `kg` abre o editor sem os botões.
-- [ ] Com o campo de quantidade apagado, o "+" escreve 1, e o "−" fica desativado enquanto o campo está vazio.
-- [ ] Mudar a quantidade pelos botões e fechar o painel sem salvar não altera o item. Tocar em "Salvar" grava a nova quantidade.
-- [ ] Ao tocar no campo de quantidade ou de valor, o número aparece todo selecionado: digitar "3" num campo com "1" deixa "3" (Android/Chrome; no iPhone, conferido no aparelho depois do deploy).
-- [ ] Os botões têm pelo menos 44 × 44 px e são anunciados pelo leitor de tela como "Diminuir quantidade" e "Aumentar quantidade" (o "−" desativado é anunciado como desativado).
-- [ ] Funciona igual no editor de item de lista e de template, nos temas claro e escuro.
+- [x] Dado o editor aberto num item em `un` com quantidade 1, quando o usuário toca duas vezes em "+", então o campo mostra 3 e o subtotal acompanha (com valor R$ 5,00, mostra "Subtotal: R$ 15,00").
+- [x] Com quantidade 1, o "−" aparece desativado. Com 0,5, também. Com 2, o "−" leva a 1 e então fica desativado.
+- [x] Com 2,5, o "+" leva a 3,5 e o "−" leva a 1,5. Com 1,1, o "+" leva a 2,1, sem casas extras.
+- [x] Ao trocar a unidade para `kg`, os botões somem e o campo continua aceitando digitação (ex.: 1,25). Ao voltar para `un`, eles reaparecem, e a quantidade digitada não muda na troca.
+- [x] Um item que já está em `kg` abre o editor sem os botões.
+- [x] Com o campo de quantidade apagado, o "+" escreve 1, e o "−" fica desativado enquanto o campo está vazio.
+- [x] Mudar a quantidade pelos botões e fechar o painel sem salvar não altera o item. Tocar em "Salvar" grava a nova quantidade.
+- [x] Ao tocar no campo de quantidade ou de valor, o número aparece todo selecionado: digitar "3" num campo com "1" deixa "3" (Android/Chrome; no iPhone, conferido no aparelho depois do deploy).
+- [x] Os botões têm pelo menos 44 × 44 px e são anunciados pelo leitor de tela como "Diminuir quantidade" e "Aumentar quantidade" (o "−" desativado é anunciado como desativado).
+- [x] Funciona igual no editor de item de lista e de template, nos temas claro e escuro.
 
 ## Como testar
 **Validação manual (usuário)**
@@ -258,6 +258,7 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 
 ## Validação
 - **V1** — Critério 1 / RT01 (layout). Passos: abrir o editor de um item em `un` (tema escuro). Esperado (pedido do usuário): "gostaria que os dois botões ficassem lado a lado na direita do campo". Obtido: os botões ficavam nas extremidades, "−" à esquerda e "+" à direita do campo.
+- **Rodada 2 — 2026-12-11 · aprovado:** o usuário validou o card depois dos ajustes (V1 e T2.1); 10/10 critérios marcados. O critério 8 no iPhone é conferido no aparelho depois do deploy; se falhar, o ajuste vai num card novo (Observações do card).
 
 ## Histórico
 | Data | Skill | Status | Nota |
@@ -274,3 +275,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | implement | em_andamento → em_teste | rodada 3: T2.1 corrigido em `sheet.js` (1 linha, desvio registrado); R1 não feito |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 3, no navegador (Chrome headless, 375 px, toque emulado): 45/45 ok, T2.1 resolvido; regressão do sheet.js pelo roteiro do CARD-028: 30/30 ok |
 | 2026-12-11 | review | em_revisao → validacao | rodada 2: V1 e T2.1 resolvidos, R1 aceito sem mudança, 1 sugestão (RT01 da spec desatualizado); código já na main |
+| 2026-12-11 | usuario | validacao → feito | validado pelo usuário; iPhone (critério 8) conferido depois do deploy |
