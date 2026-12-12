@@ -11,6 +11,8 @@
 > **Revisão 10/11/2026 (backup):** o backup manual (RF20) sai do "Depois" e entra no MVP: exportar todos os dados para um arquivo JSON pelo menu de compartilhar do celular e importá-lo substituindo os dados do aparelho (RF20 alterado, RN17 e RN18 novas, RNF04 e RNF07 ajustados, fluxo F6 novo, T07 alterada, formato do arquivo na seção 11, riscos 1, 11 a 14). O fluxo F3 e o diagrama central deixam de citar a sugestão do RF14 (descartado).
 >
 > **Revisão 13/11/2026 (excluir arrastando descontinuado):** a revisão de 12/11/2026, que trazia excluir arrastando para a esquerda (RF22) e exclusão imediata com "Desfazer" (RF23, RN19), foi **descontinuada** depois de não funcionar no teste no celular. A primeira parte chegou a ser publicada na versão 0.4.0 e foi revertida: o app volta ao comportamento da 0.3.0 (listas e templates excluídos com confirmação; item excluído pelo editor sem confirmação). RF22, RF23 e RN19 ficam registrados como descartados.
+>
+> **Revisão 11/12/2026 (uso assistido):** duas melhorias vindas do uso no mercado. **Botões − / +** na quantidade do editor de item, só para itens em `un`, e campos numéricos que selecionam o conteúdo ao receber o toque (RF24, RN20; T04 alterada). **Transformar uma lista em template**: cria um template novo com cópia de todos os itens da lista (RF25, RN21; fluxo F7 novo; T03 alterada; não-objetivos ampliados).
 
 ---
 
@@ -52,6 +54,8 @@ Lista do dia pronta em segundos a partir de uma base confiável, com o controle 
 - Tema claro e escuro.
 - Funcionamento 100% offline e instalável no celular.
 - Backup manual: exportar todos os dados para um arquivo e importá-lo de volta, inclusive em outro celular (substitui os dados do aparelho).
+- Botões − / + para ajustar a quantidade de itens em `un` no editor de item, sem precisar apagar e digitar.
+- Transformar uma lista em template novo (cópia de todos os itens).
 
 ### ⏳ Depois
 - Lista compartilhada (exige login e sincronização).
@@ -74,6 +78,9 @@ Lista do dia pronta em segundos a partir de uma base confiável, com o controle 
 - Importar dados de outros apps (ex.: Listonic) ou de planilhas.
 - Lembrete ativo de backup atrasado (aviso ou faixa); Configurações só mostra a data do último backup.
 - Excluir arrastando para a esquerda e "Desfazer" após excluir (RF22, RF23, descartados na revisão 13/11).
+- Botões − / + direto na linha do item na lista (ficam só no editor, para não competir com o toque de marcar) e botões − / + para itens em `kg` (revisão 11/12).
+- Usar uma lista para **atualizar ou substituir** os itens de um template existente; transformar lista em template sempre cria um template novo (revisão 11/12).
+- Escolher quais itens da lista vão para o template (ex.: só os marcados); vão sempre todos (revisão 11/12).
 
 ---
 
@@ -114,6 +121,8 @@ Não há login nem distinção de permissões. Os dados pertencem ao navegador/a
 | RF21 | Usuário escolhe a ordem das listas na tela inicial (Mais recentes, Mais antigas, Alteradas por último, Nome A–Z) → listas são reordenadas na hora e a escolha fica salva para as próximas aberturas | MVP |
 | RF22 | Usuário arrasta um item ou card para a esquerda e solta → o elemento é excluído | Descartado (revisão 13/11) |
 | RF23 | Toda exclusão é imediata, sem confirmação, com "Desfazer" no aviso | Descartado (revisão 13/11) |
+| RF24 | Usuário toca em "−" ou "+" ao lado da quantidade no editor de um item em `un` → a quantidade diminui ou aumenta 1 e o subtotal é recalculado na hora | MVP |
+| RF25 | Usuário escolhe "Salvar como template" numa lista com itens e confirma o nome → sistema cria um template novo com cópia de todos os itens da lista, desmarcados, e a lista não muda | MVP |
 
 ### Critérios de aceite (principais)
 
@@ -170,6 +179,21 @@ Não há login nem distinção de permissões. Os dados pertencem ao navegador/a
 - **E** ao tocar em "Cancelar", nada muda
 - **E** um arquivo que não é backup do Cestinha, um backup com registro inválido ou de uma versão mais nova do app é recusado com mensagem clara, sem alterar nenhum dado (RN17)
 
+**RF24 — Botões − / + da quantidade**
+- **Dado** o editor aberto num item "Leite" com 1 un
+- **Quando** o usuário toca duas vezes em "+"
+- **Então** a quantidade passa a 3 e o subtotal acompanha (com valor R$ 5,00, mostra R$ 15,00); a mudança só é gravada ao tocar em Salvar, como as demais
+- **E** com 1 un, o "−" aparece desativado; com 2,5 un, "+" leva a 3,5 e "−" a 1,5; com 0,5 un, o "−" fica desativado
+- **E** ao trocar a unidade para `kg`, os botões somem e o campo continua aceitando digitação (ex.: 1,25 kg)
+- **E** ao tocar no campo de quantidade (ou de valor), o número vem todo selecionado: digitar "3" substitui o "1"
+
+**RF25 — Salvar lista como template**
+- **Dado** a lista "11/12/2026" com 12 itens, 8 marcados, 10 com valor
+- **Quando** o usuário escolhe "Salvar como template" no menu da lista, mantém ou edita o nome sugerido ("11/12/2026") e confirma
+- **Então** surge na aba Templates um template novo, no topo, com os 12 itens (nome, quantidade, unidade e valor), na ordem de inserção da lista e sem marcação, e aparece o aviso de que o template foi criado
+- **E** a lista continua igual (itens, marcações e nome); editar depois o template ou a lista não altera o outro (RN08)
+- **E** numa lista sem itens a opção fica desativada; nome vazio bloqueia a criação
+
 ---
 
 ## 5. Regras de negócio
@@ -195,6 +219,8 @@ Não há login nem distinção de permissões. Os dados pertencem ao navegador/a
 | RN17 | Importação de backup (RF20): é **tudo ou nada** e **substitui** todos os templates, listas e preferências do aparelho, numa única operação; se algo falhar, nada muda. Só ocorre após confirmação que mostra a data do backup, o que ele contém e o que será apagado. O arquivo é recusado inteiro, sem alterar dados, quando: não é um backup do Cestinha; tem algum template, lista ou item inválido (pelas regras RN01–RN03 e RN11); ou foi gerado por um formato mais novo do que o app conhece (a mensagem pede para atualizar o app). Backups de formatos mais antigos são sempre aceitos, convertidos na hora. Datas de criação e de alteração do arquivo são mantidas. Preferências desconhecidas ou inválidas voltam ao padrão, sem recusar o arquivo. |
 | RN18 | Exportação de backup (RF20): inclui sempre **todos** os templates e listas e as preferências de tema e de ordenação. Só fica disponível quando há pelo menos um template ou uma lista. O "Último backup" é registrado no aparelho apenas quando o envio pelo menu de compartilhar é concluído ou o download acontece (cancelar não conta); não vai no arquivo, então um aparelho recém-importado mostra "nunca". É exibido como tempo relativo em dias de calendário mais a data: "hoje (10/11/2026)", "há 1 dia (09/11/2026)", "há 12 dias (29/10/2026)" ou "nunca". |
 | RN19 | ~~Exclusão imediata, sem confirmação, com "Desfazer" por 6 segundos (RF22, RF23).~~ Descartada junto com o RF22 e o RF23. |
+| RN20 | Botões − / + da quantidade (RF24): existem só no editor de item (T04), para itens em `un` — em `kg` não aparecem e a quantidade é sempre digitada. Cada toque soma ou subtrai exatamente 1, mantendo a parte decimal (2,5 → 3,5). O "−" fica desativado quando o resultado seria zero ou menor (1 → desativado; 0,5 → desativado). Valem os limites da RN02 (até 3 casas). A mudança segue o editor: só é gravada ao salvar. Ao receber o toque, os campos de quantidade e de valor selecionam o conteúdo inteiro, para que digitar substitua o número. |
+| RN21 | Lista → template (RF25): sempre cria um template **novo**, nunca altera um existente. Copia **todos** os itens da lista (marcados ou não), com nome, quantidade, unidade e valor, na ordem de inserção; os itens do template não têm marcação e ganham identidade própria. O nome vem pré-preenchido com o nome da lista, é editável e obrigatório (RN11); nomes repetidos são permitidos. Lista sem itens não pode virar template. A lista não muda e não fica vinculada ao template novo (RN08); o template não guarda de qual lista veio. |
 
 ---
 
@@ -286,6 +312,12 @@ flowchart TD
     K -- Substituir --> L[Substitui tudo numa única operação]
     L --> M([Tela Listas + aviso Backup importado])
 ```
+
+### F7 — Transformar uma lista em template
+1. Abre uma lista com itens (ex.: uma lista em branco que deu certo, ou a lista de hoje depois de ajustada).
+2. Menu da lista → **"Salvar como template"**.
+3. Confirma o nome sugerido (o nome da lista) ou digita outro.
+4. O template novo aparece no topo da aba Templates, com todos os itens da lista; a lista continua como estava, e o template já pode ser usado no "+" de Nova lista (F2).
 
 ### Diagrama do fluxo central (F2 + F3)
 
@@ -382,7 +414,7 @@ flowchart TD
 ### T03 — Lista (detalhe / modo compra)
 - **Objetivo:** ajustar a lista e usá-la durante a compra.
 - **Elementos:**
-  - Cabeçalho: nome da lista (editável), voltar, menu (renomear, excluir).
+  - Cabeçalho: nome da lista (editável), voltar, menu (renomear, salvar como template, excluir). "Salvar como template" fica desativado com a lista vazia (RF25).
   - Resumo fixo no topo: barra de progresso, **total no carrinho** em destaque e **total previsto**.
   - Conteúdo: itens com checkbox, nome, quantidade + unidade, valor e subtotal; marcados riscados e no final.
   - Ações: tocar no checkbox marca/desmarca; tocar no item abre T04; campo/botão para adicionar item rápido; deslizar ou menu para remover item.
@@ -390,14 +422,15 @@ flowchart TD
   - Vazio: convite para adicionar o primeiro item.
   - Tudo marcado: barra cheia, com destaque visual de conclusão.
   - Erro: falha ao salvar item, com opção de tentar de novo.
-- **RFs:** RF07, RF08, RF10, RF11, RF12, RF13.
+- **RFs:** RF07, RF08, RF10, RF11, RF12, RF13, RF25.
 
 ### T04 — Editor de item (painel inferior)
 - **Objetivo:** criar ou editar um item de lista ou de template.
-- **Elementos:** nome; quantidade (teclado decimal); seletor `un` / `kg`; valor (R$, teclado decimal, rótulo muda para "por un" ou "por kg"); subtotal calculado ao vivo; botões Salvar e Excluir.
+- **Elementos:** nome; quantidade (teclado decimal), com botões "−" e "+" dos lados quando a unidade é `un` (RN20); seletor `un` / `kg`; valor (R$, teclado decimal, rótulo muda para "por un" ou "por kg"); subtotal calculado ao vivo; botões Salvar e Excluir.
 - **Estados:**
   - Validação: nome vazio ou quantidade ≤ 0 bloqueiam o salvar com mensagem no campo.
-- **RFs:** RF02, RF07, RF11, RF12.
+  - Quantidade que faria o "−" chegar a zero ou menos: "−" desativado (RN20).
+- **RFs:** RF02, RF07, RF11, RF12, RF24.
 
 ### T05 — Templates
 - **Objetivo:** ver e criar templates.
@@ -478,6 +511,8 @@ flowchart TD
 | RF10, RF13 | T03 |
 | RF11, RF12 | T03, T04 |
 | RF15, RF20 | T07 |
+| RF24 | T04 |
+| RF25 | T03, T05 |
 | RF16 | Transversal (todas as telas; ver RNF01 e RNF02) |
 
 ---
@@ -697,6 +732,10 @@ cestinha/
 - (Revisão backup) Falha no menu de compartilhar que não seja cancelamento cai para o download.
 - (Revisão backup) O seletor de arquivos aceita `.json,application/json` por causa do iPhone.
 - (Revisão backup) "Importar dados" fica disponível mesmo sem dados no aparelho (é o caso do celular novo).
+- (Revisão 11/12) Selecionar o conteúdo dos campos de quantidade e de valor ao receber o toque foi sugerido pelo assistente como complemento aos botões − / +; o usuário não se opôs.
+- (Revisão 11/12) Os botões − / + valem no editor de itens de lista e de template (é o mesmo editor).
+- (Revisão 11/12) Depois de "Salvar como template", o usuário continua na lista e vê um aviso de que o template foi criado (texto a definir na implementação).
+- (Revisão 11/12) Os itens do template novo seguem a ordem de inserção da lista, não a ordem exibida (em que os marcados descem para o final).
 - Itens marcados ficam riscados e descem para o final da lista.
 - Excluir template não exclui as listas geradas a partir dele.
 - O tema segue o sistema por padrão, com opção de fixar claro ou escuro; a preferência fica no `localStorage`.

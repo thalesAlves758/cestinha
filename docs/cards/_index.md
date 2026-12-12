@@ -1,7 +1,7 @@
 # 🧺 Cestinha — Quadro de cards
 
-> **Fonte:** [docs/refinamento.md](../refinamento.md), refinamento de 08/11/2026 (versão com RNF10, código em inglês), com as revisões de 10/11/2026 (nome sugerido com a data, ordenação das listas, descarte do RF14 e do RF19, backup manual no MVP), a de 12/11/2026 (excluir arrastando com desfazer) e a de 13/11/2026 (essa funcionalidade descontinuada)
-> **Gerado em:** 08/11/2026 · **Atualizado em:** 13/11/2026 (CARD-024 a CARD-026 descartados: excluir arrastando descontinuado) · **Total:** 26 cards (19 MVP + 2 depois + 5 descartados)
+> **Fonte:** [docs/refinamento.md](../refinamento.md), refinamento de 08/11/2026 (versão com RNF10, código em inglês), com as revisões de 10/11/2026 (nome sugerido com a data, ordenação das listas, descarte do RF14 e do RF19, backup manual no MVP), a de 12/11/2026 (excluir arrastando com desfazer) a de 13/11/2026 (essa funcionalidade descontinuada) e a de 11/12/2026 (botões − / + e lista → template); e [docs/especificacao.md](../especificacao.md) v1 (11/12/2026, só para a revisão de 11/12)
+> **Gerado em:** 08/11/2026 · **Atualizado em:** 11/12/2026 (CARD-027 e CARD-028: revisão do uso assistido) · **Total:** 28 cards (21 MVP + 2 depois + 5 descartados)
 
 ## Cards
 
@@ -26,6 +26,8 @@
 | [CARD-022](04-listas/CARD-022-ordenacao-das-listas.md) | Ordenação das listas na tela inicial | listas | feature | M | mvp | done | 008 | sonnet |
 | [CARD-017](05-configuracoes/CARD-017-exportar-backup.md) | Backup: exportar dados | configuracoes | feature | M | mvp | done | 002, 013, 022 | sonnet |
 | [CARD-023](05-configuracoes/CARD-023-importar-backup.md) | Backup: importar dados | configuracoes | feature | M | mvp | done | 017 | sonnet |
+| [CARD-027](02-componentes/CARD-027-botoes-quantidade.md) | Botões − / + da quantidade e seleção ao tocar | componentes | feature | P | mvp | todo | 005 | sonnet |
+| [CARD-028](04-listas/CARD-028-salvar-lista-como-template.md) | Salvar lista como template | listas | feature | P | mvp | todo | 007, 010 | sonnet |
 | [CARD-024](08-exclusao/CARD-024-exclusao-com-desfazer.md) | ~~Exclusão imediata com "Desfazer"~~ (descartado) | exclusao | feature | M | mvp | descartado | 004, 005, 007, 008, 010 | sonnet |
 | [CARD-025](08-exclusao/CARD-025-arrastar-para-excluir-itens.md) | ~~Arrastar para excluir: componente e itens~~ (descartado) | exclusao | feature | M | mvp | descartado | 024 | opus |
 | [CARD-026](08-exclusao/CARD-026-arrastar-para-excluir-cards.md) | ~~Arrastar para excluir: cards de lista e de template~~ (descartado) | exclusao | feature | P | mvp | descartado | 025 | sonnet |
@@ -51,6 +53,7 @@ Os cards de uma mesma onda podem ser feitos em qualquer ordem, ou em paralelo.
 | 9 | 021 · 022 | Revisão de 10/11: nome sugerido com a data e ordenação das listas (independentes entre si); depois, deploy com `APP_VERSION` aumentado |
 | 10 | 017 → 023 | Revisão de 10/11 (backup): exportar e depois importar; os dois vão no mesmo deploy, com `APP_VERSION` aumentado |
 | ~~11~~ | ~~024 → 025 → 026~~ | Descontinuada em 13/11: o CARD-024 foi publicado na 0.4.0, não funcionou no celular e foi revertido (de volta à 0.3.0); 025 e 026 não foram feitos |
+| 12 | 027 · 028 | Revisão de 11/12 (uso assistido): botões − / + e lista → template. Independentes, sem arquivo em comum (027: `calc.js`, `itemEditor.js`; 028: `model.js`, `actionSheet.js`, `views/list.js`), salvo o `styles/output.css` gerado: recompilar depois do segundo. Vão no mesmo deploy, com `APP_VERSION` **0.5.0** |
 | Pós-MVP | 019 · 020 | Conforme prioridade após o uso real (012 e 018 foram descartados) |
 
 > **Nota (CARD-015 movido para a onda 8):** o CARD-015 saiu da onda 3 e deve ser feito imediatamente antes do CARD-016. A lista de arquivos do app shell que o Service Worker coloca em cache só fica estável quando todos os arquivos do app estão prontos; fazê-lo antes obrigaria a revisar a lista a cada card novo. As dependências (004, 014) já estão done.
@@ -92,6 +95,9 @@ flowchart TD
     C013 --> C017
     C022 --> C017
     C017 --> C023[023 Importar backup]
+    C005 --> C027[027 Botões − / +]
+    C007 --> C028[028 Lista → template]
+    C010 --> C028
     C011 -.-> C019[019 Categorias]
     C002 -.-> C020[020 Spike compartilhamento]
 
@@ -128,6 +134,8 @@ flowchart TD
 | RF21 Ordenar listas | MVP | 022 |
 | RF22 Excluir arrastando | Descartado | 025, 026 (descartados) |
 | RF23 Desfazer exclusão | Descartado | 024 (descartado) |
+| RF24 Botões − / + da quantidade | MVP | 027 |
+| RF25 Salvar lista como template | MVP | 028 |
 
 ### Regras de negócio e requisitos não funcionais
 
@@ -147,6 +155,11 @@ flowchart TD
 | RN17 Importação: substitui tudo, tudo ou nada, validação estrita | 023 |
 | RN18 Exportação e "Último backup" | 017 |
 | RN19 Exclusão imediata com desfazer (descartada) | 024, 025, 026 (descartados) |
+| RN20 Botões − / + só em `un`, passo 1, seleção ao tocar | 027 |
+| RN21 Lista → template novo com todos os itens | 028 |
+| RT01–RT06 (especificacao v1) | 027 |
+| RT07–RT09 (especificacao v1) | 028 |
+| RT10 (especificacao v1) | 027, 028 |
 | RNF01 PWA instalável | 014, 016 |
 | RNF02 Offline total | 015, 016, 022 |
 | RNF03 IndexedDB nativo | 002 |
@@ -201,6 +214,9 @@ flowchart TD
 - (Revisão backup) A lógica de backup fica num módulo novo, `src/backup.js` (entra no `APP_SHELL`), e a gravação atômica da importação em `db.js` (`replaceAllData`), sem nova versão do banco.
 - (Revisão backup) No iPhone, `navigator.share` exige o gesto do usuário: o arquivo é montado ao abrir Configurações, e o clique chama o compartilhamento sem `await` antes (CARD-017).
 - (Revisão 13/11) Excluir arrastando com "Desfazer" (CARD-024 a CARD-026) foi descontinuado: o CARD-024 foi publicado na 0.4.0, não funcionou no teste no celular e foi revertido; o app voltou à 0.3.0 (mesmo código e mesmo `APP_VERSION`, para os celulares que receberam a 0.4.0 voltarem). Os três cards ficam com status `descartado`.
+- (Revisão 11/12) A partir desta revisão existe `docs/especificacao.md` (enxuta, ADR-01): os cards 027 e 028 seguem os RTs e ADRs dela. Nenhum dos dois cria arquivo, muda o IndexedDB ou o `APP_SHELL`.
+- (Revisão 11/12) O `openActionSheet` ganha mais uma propriedade opcional, `disabled` (CARD-028), no mesmo padrão do `selected` (CARD-022). Os chamadores atuais não mudam.
+- (Revisão 11/12) CARD-027 tem incerteza média só pela seleção ao tocar no iPhone, que é validada no aparelho depois do deploy. Se falhar, o ajuste vai num card novo.
 
 ## Perguntas em aberto (herdadas do refinamento)
 
@@ -217,14 +233,16 @@ flowchart TD
 
 | | P | M | G | Total |
 |---|---|---|---|---|
-| **MVP** | 4 | 15 | 0 | 19 |
+| **MVP** | 6 | 15 | 0 | 21 |
 | **Depois** | 0 | 2 | 0 | 2 |
 | **Descartados** | 2 | 3 | 0 | 5 |
-| **Total** | 6 | 20 | 0 | **26** |
+| **Total** | 8 | 20 | 0 | **28** |
 
-Por tipo: 20 feature · 3 infra · 1 setup · 1 dados · 1 spike.
+Por tipo: 22 feature · 3 infra · 1 setup · 1 dados · 1 spike.
 
-Por modelo sugerido: 1 haiku (021) · 5 sonnet (022, 017, 023, 024, 026) · 1 opus (025) · 19 sem campo (anteriores à regra; o CARD-017 ganhou o campo ao ser revisto). Dos que têm campo, 024 a 026 foram descartados.
+Por modelo sugerido: 1 haiku (021) · 7 sonnet (022, 017, 023, 024, 026, 027, 028) · 1 opus (025) · 19 sem campo (anteriores à regra; o CARD-017 ganhou o campo ao ser revisto). Dos que têm campo, 024 a 026 foram descartados.
+
+Por status: 19 done · 2 todo (027, 028) · 2 todo pós-MVP (019, 020) · 5 descartados.
 
 ## Instruções para quem implementar um card
 

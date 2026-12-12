@@ -1,0 +1,104 @@
+---
+id: CARD-027
+titulo: Botões − / + da quantidade e seleção ao tocar no editor de item
+demanda: mvp
+contexto: componentes
+tipo: feature
+camadas: [front]
+complexidade: P
+prioridade: mvp
+incerteza: media
+modelo_sugerido: sonnet
+status: todo
+requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
+telas: [T04]
+depende_de: [CARD-005]
+origem: [refinamento (revisão 11/12/2026), especificacao v1]
+---
+
+# CARD-027 — Botões − / + da quantidade e seleção ao tocar no editor de item
+
+## Contexto
+No uso assistido no mercado, itens com 2 ou 3 unidades obrigavam o usuário a apagar o "1" e digitar outro número no editor de item (T04). A revisão de 11/12/2026 do refinamento trouxe os botões − / + para itens em `un` (RF24) e a seleção automática do número ao tocar nos campos de quantidade e de valor (RN20). O editor é o mesmo para itens de lista e de template.
+
+## Objetivo
+No editor de item, mostrar "−" e "+" ao lado da quantidade quando a unidade é `un`, e fazer os campos de quantidade e de valor selecionarem o conteúdo ao receber o toque. "Salvar lista como template" é outro card (CARD-028).
+
+## Detalhamento técnico
+- **`src/calc.js`:** acrescentar a função pura (ADR-02 da spec):
+  ```js
+  /** RN20: adds delta (±1) keeping the decimal part, rounded to 3 places. null if the result is <= 0. */
+  export function stepQuantity(value, delta)
+  // stepQuantity(2.5, 1) -> 3.5 · stepQuantity(1, -1) -> null · stepQuantity(0.5, -1) -> null · stepQuantity(1.1, 1) -> 2.1
+  ```
+  Arredondar com `Math.round(x * 1000) / 1000`, para evitar o resíduo de ponto flutuante (`1.1 + 1 = 2.1000000000000005`).
+- **`src/ui/itemEditor.js`** (único outro arquivo alterado):
+  - **Layout (RT01):** o campo de quantidade passa a `[−] [campo] [+]` numa linha `flex gap-2`, com o campo em `flex-1 min-w-0`. Os botões são `type="button"`, usam `BTN_SECONDARY` de `src/ui/buttons.js` (que já garante 44 × 44 px) e têm `aria-label="Diminuir quantidade"` / `aria-label="Aumentar quantidade"`, com os textos visíveis "−" e "+". O `<label>` "Quantidade", o parágrafo de erro e o `aria-describedby` continuam como estão.
+  - **Visibilidade (RT02):** os dois botões ficam visíveis só com a unidade `un`. No `change` dos rádios, que já atualiza o rótulo do valor, ligar ou desligar o atributo `hidden` dos botões. Ao abrir o editor de um item em `kg`, eles começam escondidos. A quantidade digitada não muda na troca de unidade.
+  - **Toque (RT03, RT05):** ler o campo com `parseDecimal(quantityInput.value, { maxDecimals: 3 })`.
+    - Se o valor for válido e maior que zero, aplicar `stepQuantity(valor, ±1)`.
+    - No "+", com o campo vazio ou inválido, escrever `1`.
+    - Escrever o resultado com vírgula decimal, como já é feito ao abrir o editor (`String(n).replace('.', ',')`).
+    - Depois, fazer o mesmo que o evento `input` do campo já faz: `setError('quantity', null)` e `updateSubtotal()`.
+  - **"−" desativado (RT04):** o "−" fica `disabled` quando o campo está vazio ou inválido, ou quando `stepQuantity(valor, -1)` é `null`. Recalcular ao abrir, a cada `input` do campo e depois de cada toque nos botões. Exemplos: com 1 ou 0,5 fica desativado; com 2 ou 1,5 fica ativo.
+  - **Seleção ao tocar (RT06):** nos campos de quantidade e de valor, no evento `focus`, chamar `setTimeout(() => input.setSelectionRange(0, input.value.length), 0)`. Não usar `select()` direto no `focus`: no iOS não funciona de forma confiável, e sem o `setTimeout` o próprio toque desfaz a seleção. Vale também para o campo de valor quando ele abre com `autofocus` (`focus: 'price'`).
+  - **Gravação:** os botões só mudam o campo. Nada é gravado até o "Salvar", e a validação do submit não muda.
+  - O estado desativado do "−" precisa ser visível nos dois temas: se `BTN_SECONDARY` não tiver estilo de `disabled`, acrescentar no próprio botão as classes `disabled:opacity-50 disabled:cursor-not-allowed`, sempre como string completa (nunca montar classes dinamicamente).
+- **CSS (RT10):** as classes novas exigem recompilar o `styles/output.css`: `./tailwindcss.exe -i styles/input.css -o styles/output.css --minify`.
+- **Sem arquivo novo**, então o `APP_SHELL` do `sw.js` não muda. O IndexedDB também não muda.
+
+## Critérios de aceite
+- [ ] Dado o editor aberto num item em `un` com quantidade 1, quando o usuário toca duas vezes em "+", então o campo mostra 3 e o subtotal acompanha (com valor R$ 5,00, mostra "Subtotal: R$ 15,00").
+- [ ] Com quantidade 1, o "−" aparece desativado. Com 0,5, também. Com 2, o "−" leva a 1 e então fica desativado.
+- [ ] Com 2,5, o "+" leva a 3,5 e o "−" leva a 1,5. Com 1,1, o "+" leva a 2,1, sem casas extras.
+- [ ] Ao trocar a unidade para `kg`, os botões somem e o campo continua aceitando digitação (ex.: 1,25). Ao voltar para `un`, eles reaparecem, e a quantidade digitada não muda na troca.
+- [ ] Um item que já está em `kg` abre o editor sem os botões.
+- [ ] Com o campo de quantidade apagado, o "+" escreve 1, e o "−" fica desativado enquanto o campo está vazio.
+- [ ] Mudar a quantidade pelos botões e fechar o painel sem salvar não altera o item. Tocar em "Salvar" grava a nova quantidade.
+- [ ] Ao tocar no campo de quantidade ou de valor, o número aparece todo selecionado: digitar "3" num campo com "1" deixa "3" (Android/Chrome; no iPhone, conferido no aparelho depois do deploy).
+- [ ] Os botões têm pelo menos 44 × 44 px e são anunciados pelo leitor de tela como "Diminuir quantidade" e "Aumentar quantidade" (o "−" desativado é anunciado como desativado).
+- [ ] Funciona igual no editor de item de lista e de template, nos temas claro e escuro.
+
+## Como testar
+**Validação manual (usuário)**
+1. Abra o app pelo Live Server, com "Update on reload" marcado em DevTools › Application › Service Workers. Rode o Tailwind em `--watch` durante o desenvolvimento.
+2. No console do DevTools, rode `const { stepQuantity } = await import('./src/calc.js');` e confira `stepQuantity(2.5, 1)` → `3.5`, `stepQuantity(1, -1)` → `null`, `stepQuantity(0.5, -1)` → `null` e `stepQuantity(1.1, 1)` → `2.1` (critérios 2 e 3).
+3. Numa lista, abra um item com 1 un e valor R$ 5,00 e toque duas vezes em "+": confira 3 e "Subtotal: R$ 15,00" (critério 1).
+4. Toque em "−" até 1 e confira o "−" desativado. Digite 0,5 e confira de novo. Digite 2,5, toque em "+" e depois em "−" duas vezes. Digite 1,1 e toque em "+" (critérios 2 e 3).
+5. Troque a unidade para `kg` e de volta para `un`, e depois abra um item que já está em `kg` (critérios 4 e 5).
+6. Apague o campo de quantidade e toque em "+" (critério 6).
+7. Mude a quantidade pelos botões, feche o painel sem salvar e reabra o item. Repita, mas tocando em "Salvar" (critério 7).
+8. Toque no campo de quantidade e digite "3". Toque no campo de valor e digite um número. Abra o editor pelo valor (tocar no preço na lista) e digite (critério 8). No celular Android, repita. No iPhone, confira depois do deploy.
+9. Inspecione os botões no DevTools (tamanho e `aria-label`) e, se quiser, ligue o TalkBack (critério 9).
+10. Repita o passo 3 no editor de um item de template, com o tema claro e com o escuro (critério 10).
+
+**Testes automatizados**
+Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A função pura é conferida no console (passo 2).
+
+## Observações
+- RT05 (o "+" com campo vazio escreve 1) é premissa da spec: o refinamento não tratava esse caso.
+- Tocar em "+" com o teclado aberto pode fechar o teclado, porque o campo perde o foco. Isso é aceito (spec §15).
+- Se a seleção ao tocar falhar no iPhone, o ajuste vai num card futuro, depois da validação no aparelho. Os botões continuam resolvendo o caso de `un`.
+
+## Pendências
+- [CARD-005 — Editor de item (T04)](CARD-005-editor-de-item.md) (concluído)
+
+## Fora do escopo
+- Botões − / + direto na linha do item da lista (não-objetivo do refinamento).
+- Botões − / + para `kg` ou com passo diferente de 1.
+- Selecionar o texto ao tocar em outros campos (nome do item, adicionar rápido, prompts).
+- "Salvar lista como template" (CARD-028).
+
+## Referências
+- Refinamento: RF24, RN20, critério de aceite "RF24 — Botões − / + da quantidade", tela T04, não-objetivos da revisão 11/12 — `docs/refinamento.md`
+- Especificação: ADR-02, §7 (contrato de `stepQuantity`), RT01–RT06, RT10, §15 (riscos) — `docs/especificacao.md`
+- `CLAUDE.md`: regras de iOS × Android, classes Tailwind completas, 44 px, `tabular-nums`
+
+## Justificativa da complexidade e do modelo
+- **P:** uma função pura e uma mudança localizada num componente existente.
+- **sonnet:** há sutilezas (estado do "−", visibilidade por unidade, seleção ao tocar no iOS) que pedem mais cuidado que uma mudança mecânica.
+
+## Histórico
+| Data | Skill | Status | Nota |
+|---|---|---|---|
+| 2026-12-11 | cards | → todo | criado a partir da revisão 11/12/2026 do refinamento e da especificacao v1 |
