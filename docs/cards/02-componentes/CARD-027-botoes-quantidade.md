@@ -166,6 +166,13 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 **Merge:** modo direto (CLAUDE.md: só `main`); o código já está na `main` desde `9ea0365`, nada a mesclar
 **Pontos positivos:** `stepQuantity` pura no `calc.js` e o "−" recalculado nos três pontos certos (abrir, `input`, passo)
 
+### Rodada 2
+- **V1 (layout):** o "−" passou para depois do campo; a linha ficou `[campo] [−] [+]`, com os dois botões lado a lado à direita. Desvio pedido pelo usuário em relação ao RT01 (`[−] [campo] [+]`). Feito direto na sessão principal (mudança de uma linha, só ordem do markup; sem classe nova, CSS não recompilado).
+- **Commit:** ver `CARD-027: botões − / + lado a lado à direita do campo`
+
+## Validação
+- **V1** — Critério 1 / RT01 (layout). Passos: abrir o editor de um item em `un` (tema escuro). Esperado (pedido do usuário): "gostaria que os dois botões ficassem lado a lado na direita do campo". Obtido: os botões ficavam nas extremidades, "−" à esquerda e "+" à direita do campo.
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
@@ -174,3 +181,5 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
 | 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, 1 sugestão; critérios só por leitura (validação manual); código já na main (modo direto) |
+| 2026-12-11 | usuario | em_teste → ajustes | V1: botões − / + lado a lado à direita do campo |
+| 2026-12-11 | implement | ajustes → em_teste | rodada 2: "−" movido para depois do campo |

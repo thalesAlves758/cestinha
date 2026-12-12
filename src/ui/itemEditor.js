@@ -45,9 +45,9 @@ export function openItemEditor({ item = null, title, focus = 'name', onSave, onD
               aria-describedby="${id}-name-error" value="${item?.name ?? ''}" class="${FIELD}" ${raw(nameAuto)}>`)}
           ${field(id, 'quantity', html`<label for="${id}-quantity" class="font-medium">Quantidade</label>`, html`
             <div class="flex items-center gap-2">
-              <button type="button" data-step="-1" aria-label="Diminuir quantidade" class="${STEP_BTN}" ${raw(unit === 'un' ? '' : 'hidden')}>−</button>
               <input id="${id}-quantity" name="quantity" type="text" inputmode="decimal" autocomplete="off"
                 aria-describedby="${id}-quantity-error" value="${quantity}" class="${FIELD} flex-1 min-w-0 tabular-nums">
+              <button type="button" data-step="-1" aria-label="Diminuir quantidade" class="${STEP_BTN}" ${raw(unit === 'un' ? '' : 'hidden')}>−</button>
               <button type="button" data-step="1" aria-label="Aumentar quantidade" class="${STEP_BTN}" ${raw(unit === 'un' ? '' : 'hidden')}>+</button>
             </div>`)}
           <fieldset class="flex flex-col gap-1">
