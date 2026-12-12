@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_revisao
+status: validacao
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -152,6 +152,20 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 - Nenhum critério foi percorrido no navegador: a sessão não tinha ferramenta de navegador. O roteiro "Como testar" (passos 2 a 10) fica para o usuário, no Live Server e no Android.
 - Critério 8 no iPhone: só no aparelho depois do deploy (já previsto no card e na spec §15).
 
+## Revisão
+### Rodada 1 — 2026-12-11 · aprovado
+- **Diff revisado:** `9ea0365` (`CARD-027: botões − / + da quantidade e seleção ao tocar`, modo direto na `main`) · **Revisor:** sessão separada
+- **Testes e lint:** não há suíte nem lint (CLAUDE.md, "No unit tests"); `styles/output.css` commitado já contém `flex-1`, `min-w-0`, `disabled:opacity-50`, `disabled:cursor-not-allowed` e o preflight `[hidden]{display:none!important}` (bate com a seção Testes)
+- **Verificação do QA:** 10/10 critérios conferidos por leitura do código; nenhum percorrido no navegador (sessão sem ferramenta de navegador). Conferi de novo por leitura: `stepQuantity` com os quatro exemplos do card, `step()`/`updateMinus()` nos casos vazio, 0, 1, 0,5, 2, 2,5 e 1,1, visibilidade por unidade e listeners ligados antes do `showModal()` (o `autofocus` do valor também seleciona). Sem prova em execução: todos os critérios, em especial 8 (seleção ao tocar; iPhone só no aparelho) e 9 (TalkBack), que ficam para a Validação manual
+
+| ID | Severidade | Onde | Problema | Correção sugerida |
+|---|---|---|---|---|
+| R1 | sugestão | `src/ui/itemEditor.js:126` | Ao tocar "−" de 2 para 1, o próprio botão focado vira `disabled` e o foco vai para o `body` do diálogo; com TalkBack/teclado o usuário perde a posição. Não afeta o uso por toque. | Se a validação com leitor de tela incomodar, mover o foco para o campo de quantidade quando o "−" ficar desativado tendo o foco. |
+
+**Critérios de aceite:** 1 ✓ · 2 ✓ · 3 ✓ · 4 ✓ · 5 ✓ · 6 ✓ · 7 ✓ · 8 ✓ (código; Android e iPhone na validação) · 9 ✓ (código; TalkBack na validação) · 10 ✓ (código) — todos por leitura, sem execução no navegador
+**Merge:** modo direto (CLAUDE.md: só `main`); o código já está na `main` desde `9ea0365`, nada a mesclar
+**Pontos positivos:** `stepQuantity` pura no `calc.js` e o "−" recalculado nos três pontos certos (abrir, `input`, passo)
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
@@ -159,3 +173,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-028 |
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
+| 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, 1 sugestão; critérios só por leitura (validação manual); código já na main (modo direto) |

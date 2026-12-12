@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: baixa
 modelo_sugerido: sonnet
-status: em_revisao
+status: validacao
 requisitos: [RF25, RN21, RN08, RN11, RNF08, RT07, RT08, RT09, RT10]
 telas: [T03, T05]
 depende_de: [CARD-007, CARD-010]
@@ -150,6 +150,18 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests").
 **Lacunas de verificação (para a revisão decidir):**
 - Nenhum critério foi percorrido no navegador: a sessão não tinha ferramenta de navegador. O roteiro "Como testar" (passos 2 a 11, incluindo a falha simulada com breakpoint no passo 10) fica para o usuário, no Live Server e no Android.
 
+## Revisão
+### Rodada 1 — 2026-12-11 · aprovado
+- **Diff revisado:** `658cfae` (`CARD-028: salvar lista como template`, modo direto na `main`) · **Revisor:** sessão separada
+- **Testes e lint:** não há suíte nem lint (CLAUDE.md, "No unit tests"); `styles/output.css` commitado contém as classes `disabled:` (bate com a seção Testes)
+- **Verificação do QA:** 10/10 critérios conferidos por leitura do código; nenhum percorrido no navegador (sessão sem ferramenta de navegador), e a falha simulada (critério 9) não foi executada. Conferi de novo por leitura: `templateFromList` (todos os itens, `id` novo, sem `checked`, `order` original, sem vínculo com a lista), `disabled` avaliado a cada abertura do menu, guarda no clique do `actionSheet` (chamadores sem `disabled` geram o mesmo markup de antes), `promptText` com `confirmLabel` e nome aparado, trava `busy` e nenhuma gravação da lista. Sem prova em execução: todos os critérios, que ficam para a Validação manual
+
+Nenhum achado.
+
+**Critérios de aceite:** 1 ✓ · 2 ✓ · 3 ✓ · 4 ✓ · 5 ✓ · 6 ✓ · 7 ✓ · 8 ✓ · 9 ✓ (código; falha simulada na validação) · 10 ✓ — todos por leitura, sem execução no navegador
+**Merge:** modo direto (CLAUDE.md: só `main`); o código já está na `main` desde `658cfae`, nada a mesclar
+**Pontos positivos:** `disabled` no `actionSheet` entrou sem mudar o markup dos menus existentes
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
@@ -157,3 +169,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests").
 | 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-027 |
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
+| 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, sem achados; critérios só por leitura (validação manual); código já na main (modo direto) |
