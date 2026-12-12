@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: validacao
+status: em_teste
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -127,6 +127,10 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 **Perguntas em aberto:** Nenhuma
 **Pontos de atenção para a revisão:** seleção ao tocar no iPhone só se confirma no aparelho depois do deploy; onda 12 vai no deploy com `APP_VERSION` 0.5.0 (não feito aqui).
 
+### Rodada 2
+- **V1 (layout):** o "−" passou para depois do campo; a linha ficou `[campo] [−] [+]`, com os dois botões lado a lado à direita. Desvio pedido pelo usuário em relação ao RT01 (`[−] [campo] [+]`). Feito direto na sessão principal (mudança de uma linha, só ordem do markup; sem classe nova, CSS não recompilado).
+- **Commit:** ver `CARD-027: botões − / + lado a lado à direita do campo`
+
 ## Testes
 ### Rodada 1 — 2026-12-11 · passou (com lacunas)
 - **Código testado:** `main` até `9ea0365` (o projeto trabalha direto na `main`, sem branch de card) · **Ambiente:** local, Windows; sem ferramenta de navegador disponível na sessão (nem Claude in Chrome nem o navegador embutido)
@@ -166,10 +170,6 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 **Merge:** modo direto (CLAUDE.md: só `main`); o código já está na `main` desde `9ea0365`, nada a mesclar
 **Pontos positivos:** `stepQuantity` pura no `calc.js` e o "−" recalculado nos três pontos certos (abrir, `input`, passo)
 
-### Rodada 2
-- **V1 (layout):** o "−" passou para depois do campo; a linha ficou `[campo] [−] [+]`, com os dois botões lado a lado à direita. Desvio pedido pelo usuário em relação ao RT01 (`[−] [campo] [+]`). Feito direto na sessão principal (mudança de uma linha, só ordem do markup; sem classe nova, CSS não recompilado).
-- **Commit:** ver `CARD-027: botões − / + lado a lado à direita do campo`
-
 ## Validação
 - **V1** — Critério 1 / RT01 (layout). Passos: abrir o editor de um item em `un` (tema escuro). Esperado (pedido do usuário): "gostaria que os dois botões ficassem lado a lado na direita do campo". Obtido: os botões ficavam nas extremidades, "−" à esquerda e "+" à direita do campo.
 
@@ -181,5 +181,5 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |
 | 2026-12-11 | test | em_teste → em_revisao | rodada 1: 10/10 critérios conferidos por leitura do código, CSS confere; sem navegador na sessão (lacuna para a revisão) |
 | 2026-12-11 | review | em_revisao → validacao | rodada 1: aprovado, 1 sugestão; critérios só por leitura (validação manual); código já na main (modo direto) |
-| 2026-12-11 | usuario | em_teste → ajustes | V1: botões − / + lado a lado à direita do campo |
-| 2026-12-11 | implement | ajustes → em_teste | rodada 2: "−" movido para depois do campo |
+| 2026-12-11 | usuario | validacao → ajustes | V1: botões − / + lado a lado à direita do campo |
+| 2026-12-11 | implement | ajustes → em_teste | rodada 2: "−" movido para depois do campo, direto na main (sem branch nova: modo direto) |
