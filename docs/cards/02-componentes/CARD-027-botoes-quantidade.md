@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: media
 modelo_sugerido: sonnet
-status: em_andamento
+status: em_teste
 requisitos: [RF24, RN20, RF12, RNF01, RNF06, RNF08, RT01, RT02, RT03, RT04, RT05, RT06, RT10]
 telas: [T04]
 depende_de: [CARD-005]
@@ -131,6 +131,14 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 - **V1 (layout):** o "−" passou para depois do campo; a linha ficou `[campo] [−] [+]`, com os dois botões lado a lado à direita. Desvio pedido pelo usuário em relação ao RT01 (`[−] [campo] [+]`). Feito direto na sessão principal (mudança de uma linha, só ordem do markup; sem classe nova, CSS não recompilado).
 - **Commit:** ver `CARD-027: botões − / + lado a lado à direita do campo`
 
+### Rodada 3
+- **Origem:** Testes, rodada 2 (T2.1 bloqueante) e Revisão, rodada 1 (R1 sugestão) · **Modelo:** sonnet (mesmo subagente, retomado) · **Modo:** direto na `main`
+- **T2.1 (foco ao abrir pelo preço):** corrigido em `src/ui/sheet.js:117`: o `[autofocus]` agora tem prioridade (`querySelector('[autofocus]') || querySelector('input, textarea, select') || querySelector('button')`, fallback `[data-sheet-close]` mantido). Só o `itemEditor.js` usa `autofocus` (Nome ou valor, conferido com grep), então os demais painéis abrem como antes e `focus: 'name'` não muda; com `focus: 'price'` o foco fica no valor e o listener de `focus` do card seleciona o conteúdo.
+- **Desvio do detalhamento:** o card previa só `calc.js` e `itemEditor.js`; o `sheet.js` entrou por causa do T2.1, cuja causa é anterior ao card (CARD-004). Mudança de uma linha, autorizada pelo orquestrador.
+- **R1 (sugestão):** não feito. Mover o foco para o campo de quantidade quando o "−" desativa abriria o teclado no uso por toque; fica para reavaliar se a validação com leitor de tela incomodar.
+- **Commit:** ver `CARD-027: foco no valor ao abrir o editor pelo preço`
+- **Testes:** nenhum automatizado (CLAUDE.md); conferência por leitura do diff. Repetir no navegador o passo 8 do Como testar (abrir pelo preço e digitar).
+
 ## Testes
 ### Rodada 1 — 2026-12-11 · passou (com lacunas)
 - **Código testado:** `main` até `9ea0365` (o projeto trabalha direto na `main`, sem branch de card) · **Ambiente:** local, Windows; sem ferramenta de navegador disponível na sessão (nem Claude in Chrome nem o navegador embutido)
@@ -220,3 +228,4 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests"). A 
 | 2026-12-11 | implement | ajustes → em_teste | rodada 2: "−" movido para depois do campo, direto na main (sem branch nova: modo direto) |
 | 2026-12-11 | test | em_teste → ajustes | rodada 2, no navegador (Chrome headless, 375 px, toque emulado): 39/41 ok; V1 resolvido; T2.1 bloqueante: abrir pelo preço deixa o foco no Nome (sheet.js:117, anterior ao card) |
 | 2026-12-11 | implement | ajustes → em_andamento | rodada 3: T2.1 (foco ao abrir pelo preço, `sheet.js`); R1 não feito (sugestão; mover o foco para o campo abriria o teclado no toque). Retomado o subagente sonnet |
+| 2026-12-11 | implement | em_andamento → em_teste | rodada 3: T2.1 corrigido em `sheet.js` (1 linha, desvio registrado); R1 não feito |
