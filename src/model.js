@@ -30,6 +30,20 @@ export function listFromTemplate(template, name) {
   return createList({ name, templateId: template.id, items });
 }
 
+/** RN21/RN08: new, independent template; items get a new id, no `checked`, same `order`. */
+export function templateFromList(list, name) {
+  const template = createTemplate(name);
+  template.items = list.items.map((item) => ({
+    id: crypto.randomUUID(),
+    name: item.name,
+    quantity: item.quantity,
+    unit: item.unit,
+    priceCents: item.priceCents,
+    order: item.order,
+  }));
+  return template;
+}
+
 export function nextOrder(items) {
   return items.length ? Math.max(...items.map((item) => item.order)) + 1 : 0;
 }

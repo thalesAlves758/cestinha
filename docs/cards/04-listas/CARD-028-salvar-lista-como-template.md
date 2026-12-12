@@ -9,7 +9,7 @@ complexidade: P
 prioridade: mvp
 incerteza: baixa
 modelo_sugerido: sonnet
-status: em_andamento
+status: em_teste
 requisitos: [RF25, RN21, RN08, RN11, RNF08, RT07, RT08, RT09, RT10]
 telas: [T03, T05]
 depende_de: [CARD-007, CARD-010]
@@ -96,8 +96,39 @@ Nenhum: o projeto não usa testes automatizados (CLAUDE.md, "No unit tests").
 - **P:** uma fábrica pura, uma propriedade opcional num componente e uma ação nova numa view, tudo reaproveitando `promptText`, `showToast` e `putTemplate`.
 - **sonnet:** toca três arquivos, um deles componente compartilhado (`actionSheet.js`) que não pode regredir nos outros menus; é o padrão para card de funcionalidade.
 
+## Implementação
+- **Branch:** `main` (modo direto, conforme CLAUDE.md) · **Commit:** ver `CARD-028: salvar lista como template`
+- **Modelo:** sonnet (subagente), em paralelo com o CARD-027 · **Modo:** direto (o subagente não commita; o orquestrador revisa e commita)
+- **Decisões tomadas com o usuário antes de delegar:** Nenhuma
+
+**Arquivos**
+- `src/model.js` — `templateFromList(list, name)` sobre `createTemplate`; itens com `id` novo, sem `checked`, mesmo `order`
+- `src/ui/actionSheet.js` — propriedade opcional `disabled` (atributo `disabled` + `disabled:opacity-50 disabled:cursor-not-allowed`); o clique ignora ação desativada. Sem `disabled`, markup idêntico ao anterior
+- `src/views/list.js` — menu "⋮": Renomear, Salvar como template (`disabled: list.items.length === 0`), Excluir lista; `saveAsTemplate()` com a trava `busy`
+- `styles/output.css` — recompilado com `--minify` (classes `disabled:`)
+
+**Critérios de aceite**
+| Critério | Como foi atendido |
+|---|---|
+| 1. Ordem do menu | array de ações em `views/list.js` nessa ordem |
+| 2. Desativado na lista vazia; outros menus iguais | `disabled` só quando passado; chamadores antigos não passam |
+| 3. Painel com nome da lista e "Criar template" | `promptText({ title, label: 'Nome do template', value: list.name, confirmLabel: 'Criar template' })` |
+| 4. Aviso e lista intacta | `showToast` "Template '…' criado."; sem `save()`/`persist()` |
+| 5. Template no topo com todos os itens, sem marcação, ordem de inserção | fábrica copia todos os itens; `getAllTemplates` ordena por `updatedAt` |
+| 6. Independência (RN08) | ids novos, campos primitivos copiados por valor |
+| 7. Nome editado / vazio / cancelar | validação do `promptText`; `null` → retorna sem gravar |
+| 8. Nome repetido aceito | sem checagem de unicidade |
+| 9. Falha na gravação | `try/catch` no `putTemplate` → "Não foi possível criar o template." |
+| 10. Nova lista do template vem desmarcada | `listFromTemplate` já gera `checked: false` |
+
+**Testes:** nenhum automatizado (CLAUDE.md, "No unit tests"); conferência por leitura do diff contra os critérios. Validação manual pelo roteiro "Como testar".
+**Desvios do detalhamento:** Nenhum
+**Perguntas em aberto:** Nenhuma
+**Pontos de atenção para a revisão:** o `try/catch` cobre só o `putTemplate` (mesmo padrão das outras ações); o toast usa o nome já aparado pelo `promptText`.
+
 ## Histórico
 | Data | Skill | Status | Nota |
 |---|---|---|---|
 | 2026-12-11 | cards | → todo | criado a partir da revisão 11/12/2026 do refinamento e da especificacao v1 |
 | 2026-12-11 | implement | todo → em_andamento | delegado a sonnet (subagente), modo direto na main, em paralelo com o CARD-027 |
+| 2026-12-11 | implement | em_andamento → em_teste | diff revisado contra os critérios, CSS recompilado; sem testes automatizados (CLAUDE.md) |

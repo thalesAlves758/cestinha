@@ -1,6 +1,6 @@
 import { html, qs } from '../ui/dom.js';
-import { getList, putList, deleteList } from '../db.js';
-import { createItem, nextOrder } from '../model.js';
+import { getList, putList, deleteList, putTemplate } from '../db.js';
+import { createItem, nextOrder, templateFromList } from '../model.js';
 import {
   formatQuantity, formatMoney, itemSubtotalCents, listTotals, listProgress, sortItemsForDisplay,
 } from '../calc.js';
@@ -130,6 +130,7 @@ export function render(container, { id } = {}) {
       title: 'Lista',
       actions: [
         { label: 'Renomear', onSelect: rename },
+        { label: 'Salvar como template', disabled: list.items.length === 0, onSelect: saveAsTemplate },
         { label: 'Excluir lista', danger: true, onSelect: remove },
       ],
     }));
@@ -176,6 +177,29 @@ export function render(container, { id } = {}) {
       await save();
     } catch {
       showError();
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function saveAsTemplate() {
+    if (busy) return;
+    busy = true;
+    try {
+      const name = await promptText({
+        title: 'Salvar como template',
+        label: 'Nome do template',
+        value: list.name,
+        confirmLabel: 'Criar template',
+      });
+      if (!name) return;
+      try {
+        await putTemplate(templateFromList(list, name));
+      } catch {
+        showToast({ message: 'Não foi possível criar o template.' });
+        return;
+      }
+      showToast({ message: `Template '${name}' criado.` });
     } finally {
       busy = false;
     }
